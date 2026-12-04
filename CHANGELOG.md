@@ -1,5 +1,17 @@
 # 버전 기록
 
+## 1.1.14 (2026-12-05)
+
+개발 도구 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. 배포되는 사이트에는 들어가지 않는 패키지라 사이트는 그대로입니다.
+
+- 보안: `pnpm-workspace.yaml`에 `overrides`를 두어 고친 버전으로
+  - cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) — ESLint 등
+  - minimatch 10.2.6 → 11.0.8(GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) — ESLint·typescript-eslint
+  - glob 13.0.7·14.0.5 → 14.0.7(GHSA-qxr8-q827-836c) — Storybook 문서 생성 플러그인·Sentry 번들 플러그인
+  - basic-ftp 5.3.1 → 6.2.6(GHSA-5pm8-86m8-9m6r, GHSA-c475-qrg2-pj4r, GHSA-r4jh-29pc-gfqr) — get-uri 8.0.1 → 8.0.2(Lighthouse CI)
+  - ws 8.22.2 → 8.23.1(GHSA-37g9-w4hg-h9qr) — Vitest 브라우저 모드·Storybook·puppeteer
+- `pnpm audit` 결과 알려진 취약점 0건
+
 ## 1.1.13 (2026-11-27)
 
 CI에서 오프라인 첫 화면 E2E가 구성기 3D를 30초 안에 찾지 못해 가끔(재시도 없이 20번 중 1~2번) 실패하던 문제를 고쳤습니다. 사이트는 그대로입니다.
