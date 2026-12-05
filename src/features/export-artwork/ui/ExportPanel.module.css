@@ -156,7 +156,7 @@
   border: 1px solid var(--ex-line);
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .result {
     grid-template-columns: minmax(0, 1fr);
   }

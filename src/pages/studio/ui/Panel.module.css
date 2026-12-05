@@ -3,6 +3,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+
   /* 입력 칸의 기본 폭(브라우저마다 다름)이 패널을 넓히지 않도록 칸을 줄일 수 있게 둡니다. */
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -18,7 +19,9 @@
   z-index: -1;
   background: var(--c-night-raised);
   box-shadow: inset 0 0 0 1px var(--c-night-line);
+
   --notch: 14px;
+
   clip-path: var(--clip-notch);
 }
 
@@ -71,11 +74,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.action:hover:not(:disabled) {
-  border-color: var(--c-studio-text);
-  background: rgb(255 255 255 / 6%);
 }
 
 .action:disabled {
@@ -144,4 +142,9 @@
 .range input:focus-visible {
   outline: 3px solid var(--c-studio-text);
   outline-offset: 2px;
+}
+
+.action:hover:not(:disabled) {
+  border-color: var(--c-studio-text);
+  background: rgb(255 255 255 / 6%);
 }

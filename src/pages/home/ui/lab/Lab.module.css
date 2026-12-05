@@ -76,13 +76,13 @@
   font-size: 0.9375rem;
 }
 
-@media (max-width: 1080px) {
+@media (width <= 1080px) {
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .list {
     grid-template-columns: minmax(0, 1fr);
   }

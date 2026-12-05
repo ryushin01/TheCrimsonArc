@@ -28,13 +28,13 @@
   color: var(--c-studio-soft);
 }
 
-@media (max-width: 1180px) {
+@media (width <= 1180px) {
   .workspace {
     grid-template-columns: 212px minmax(0, 1fr) 252px;
   }
 }
 
-@media (max-width: 920px) {
+@media (width <= 920px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
   }

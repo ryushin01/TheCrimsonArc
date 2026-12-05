@@ -26,6 +26,15 @@
   color: var(--c-on-dark);
 }
 
+.swatch {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 24px;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+  cursor: pointer;
+}
+
 .tool:has(input:focus-visible),
 .swatch:has(input:focus-visible) {
   outline: 3px solid var(--c-studio-text);
@@ -53,15 +62,6 @@
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
-}
-
-.swatch {
-  position: relative;
-  aspect-ratio: 1;
-  min-width: 24px;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
-  cursor: pointer;
 }
 
 .swatch[data-checked='true'] {
@@ -93,7 +93,7 @@
   color: var(--c-studio-soft);
 }
 
-@media (max-width: 920px) {
+@media (width <= 920px) {
   .tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

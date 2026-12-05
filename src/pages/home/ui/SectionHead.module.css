@@ -2,6 +2,7 @@
   display: grid;
   gap: 14px;
   max-width: 640px;
+
   --head-accent: var(--c-crimson-light);
   --head-text: var(--c-on-dark);
   --head-soft: var(--c-on-dark-soft);
@@ -35,7 +36,7 @@
   content: '';
   width: 28px;
   height: 2px;
-  background: currentColor;
+  background: currentcolor;
 }
 
 .title {

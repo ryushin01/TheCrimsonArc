@@ -61,6 +61,7 @@
   width: 100%;
   height: auto;
   overflow: visible;
+
   /* Safari는 SVG 안쪽 요소의 CSS filter를 그리지 않으므로 svg 전체에 빛을 줍니다. */
   filter: drop-shadow(0 0 22px rgb(255 36 0 / 45%));
 }
@@ -123,7 +124,7 @@
   transition: none;
 }
 
-@media (max-width: 760px) {
+@media (width <= 760px) {
   .next {
     grid-template-columns: minmax(0, 1fr);
     background:

@@ -1,5 +1,15 @@
 # 버전 기록
 
+## 1.1.15 (2026-12-05)
+
+커밋 전 검사와 CSS 린트(Stylelint), 운영 문서를 더했습니다. 사이트 동작은 그대로입니다.
+
+- 도구: husky + lint-staged(바뀐 파일에만 ESLint·Stylelint `--fix`와 Prettier), Stylelint(`stylelint-config-standard`, 클래스 이름은 camelCase·BEM 허용, CSS Modules `:global` 허용, `pnpm lint:css`와 `check:static`)
+- CSS 정리(보이는 결과는 같음): 색 표기·미디어 쿼리 범위·`grid-template` 한 줄 표기, 사용하지 않는 `clip` 속성 제거, 세부도가 낮은 규칙을 앞으로(같은 속성을 겹치지 않음)
+- 문서: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/001-vite-react-canvas-showcase.md`, `.github/PULL_REQUEST_TEMPLATE.md`. README 문서 표와 AGENTS.md 갱신
+- README CI 배지를 `main` 기준으로(`?branch=main`)
+- 접근성 린트는 이미 eslint-plugin-jsx-a11y strict를 쓰고 있어 추가하지 않음
+
 ## 1.1.14 (2026-12-05)
 
 개발 도구 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. 배포되는 사이트에는 들어가지 않는 패키지라 사이트는 그대로입니다.

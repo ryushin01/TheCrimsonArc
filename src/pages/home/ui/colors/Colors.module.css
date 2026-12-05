@@ -1,12 +1,10 @@
 .colors {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
-  grid-template-areas:
-    'stage head'
-    'stage controls';
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(24px, 4vw, 64px);
-  row-gap: 28px;
+  grid-template:
+    'stage head' auto
+    'stage controls' 1fr
+    / minmax(0, 1.2fr) minmax(320px, 1fr);
+  gap: 28px clamp(24px, 4vw, 64px);
   padding: clamp(96px, 14vh, 160px) var(--gutter);
   background: linear-gradient(180deg, #0b0a0c 0%, #140a0f 100%);
   color: var(--c-on-dark);
@@ -89,14 +87,13 @@
   font-size: 0.875rem;
 }
 
-@media (max-width: 860px) {
+@media (width <= 860px) {
   .colors {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'head'
-      'stage'
-      'controls';
-    grid-template-rows: auto;
+    grid-template:
+      'head' auto
+      'stage' auto
+      'controls' auto
+      / minmax(0, 1fr);
   }
 
   .stageWrap {

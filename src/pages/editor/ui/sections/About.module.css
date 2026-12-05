@@ -82,7 +82,6 @@
   z-index: -1;
   background: rgb(255 255 255 / 86%);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   clip-path: var(--clip-notch);
 }
 
@@ -128,7 +127,7 @@
   content: '';
   width: 9px;
   height: 9px;
-  background: currentColor;
+  background: currentcolor;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
@@ -146,7 +145,7 @@
 }
 
 /* 좁은 화면에서는 3D와 겹치지 않도록 주석을 목록으로 늘어놓습니다. */
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .about {
     height: auto;
   }

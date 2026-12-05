@@ -46,7 +46,6 @@
   border-left: 2px solid var(--c-crimson-bright);
   background: rgb(11 10 12 / 72%);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   transform: translateY(16px);
   transition:
@@ -118,7 +117,7 @@
   );
 }
 
-@media (max-width: 760px) {
+@media (width <= 760px) {
   .anatomy {
     height: 460vh;
   }

@@ -34,6 +34,7 @@
 
 .sm {
   --notch: 8px;
+
   min-height: 36px;
   padding: 0 14px;
   gap: 8px;
@@ -69,12 +70,12 @@
 
 /* 테두리만 있는 버튼: evenodd로 가운데를 비운 다각형 */
 .outline {
-  --btn-text: currentColor;
+  --btn-text: currentcolor;
   --b: 1.5px;
 }
 
 .outline::before {
-  background: currentColor;
+  background: currentcolor;
   clip-path: polygon(
     evenodd,
     0 0,
@@ -101,7 +102,8 @@
 
 .ghost {
   --btn-bg: transparent;
-  --btn-text: currentColor;
+  --btn-text: currentcolor;
+
   padding-inline: 8px;
 }
 

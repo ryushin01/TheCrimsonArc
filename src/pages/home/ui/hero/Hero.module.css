@@ -100,7 +100,7 @@
   text-transform: uppercase;
 }
 
-@media (hover: none), (max-width: 720px) {
+@media (hover: none), (width <= 720px) {
   .note {
     display: none;
   }
