@@ -26,7 +26,7 @@
   flex: 0 0 auto;
   width: 1.4em;
   height: 0.09em;
-  background: linear-gradient(90deg, transparent, currentColor);
+  background: linear-gradient(90deg, transparent, currentcolor);
   opacity: 0.85;
 }
 

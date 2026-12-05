@@ -4,7 +4,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1.5px solid currentColor;
+  border: 1.5px solid currentcolor;
   background: transparent;
   color: inherit;
   font-family: var(--font-mono);
@@ -25,7 +25,7 @@
 }
 
 /* 개발 도구라 좁은 화면 헤더에서는 버튼을 숨깁니다. (?debug로는 열 수 있음) */
-@media (max-width: 760px) {
+@media (width <= 760px) {
   .toggle {
     display: none;
   }

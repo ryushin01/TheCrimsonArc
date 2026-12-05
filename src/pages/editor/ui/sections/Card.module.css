@@ -11,7 +11,9 @@
   z-index: -1;
   background: var(--c-card);
   box-shadow: 0 0 0 1px var(--c-line);
+
   --notch: 28px;
+
   clip-path: polygon(
     0 0,
     calc(100% - var(--notch)) 0,

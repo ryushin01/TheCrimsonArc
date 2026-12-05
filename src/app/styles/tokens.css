@@ -4,7 +4,7 @@
   /* 바탕 */
   --c-paper: #eeebe6;
   --c-paper-deep: #e3ddd5;
-  --c-card: #ffffff;
+  --c-card: #fff;
   --c-maroon: #3a0a1c;
   --c-maroon-soft: #4f1027;
   --c-night: #16070d;
@@ -14,7 +14,7 @@
   /* 글자 (종이색 위 8.8:1 이상, 버건디 위 11:1 이상) */
   --c-ink: #2a0714;
   --c-ink-soft: #5b3440;
-  --c-on-dark: #ffffff;
+  --c-on-dark: #fff;
   --c-on-dark-soft: #e6c9d1;
   --c-studio-text: #f4e9ec;
   --c-studio-soft: #c4a7b1;
@@ -25,6 +25,7 @@
   --c-crimson-deep: #7d1129;
   --c-crimson-light: #ff7a90;
   --c-ember: #e9846b;
+
   /* 후속 모델 The Scarlet Arc의 선홍색 (어두운 바탕 #0b0a0c 위 5.1:1) */
   --c-scarlet: #ff2400;
 
@@ -33,17 +34,15 @@
   --c-line-strong: #8a6f78;
   --c-line-dark: rgb(255 255 255 / 18%);
   --c-line-studio: #9b7f88;
-
   --font-display:
     'Electrolize', 'S-Core Dream', 'Apple SD Gothic Neo', 'Malgun Gothic',
     'Noto Sans KR', sans-serif;
   --font-mono:
-    'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
+    'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', menlo, consolas,
     'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
   --font-body:
     'Electrolize', 'S-Core Dream', 'Apple SD Gothic Neo', 'Malgun Gothic',
     'Noto Sans KR', system-ui, sans-serif;
-
   --gutter: clamp(16px, 4vw, 48px);
   --header-h: 72px;
   --notch: 12px;

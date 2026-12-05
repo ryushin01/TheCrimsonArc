@@ -38,7 +38,7 @@
   will-change: transform;
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .shade {
     background: radial-gradient(
       ellipse 135% 56% at 50% 86%,

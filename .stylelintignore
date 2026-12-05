@@ -1,0 +1,9 @@
+dist/
+storybook-static/
+coverage/
+playwright-report/
+test-results/
+lhci-report/
+.lighthouseci/
+# 수정할 수 없는 글꼴(에스코어드림) 받은 파일
+public/fonts/

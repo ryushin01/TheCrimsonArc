@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 # 로컬의 pnpm check와 같은 검사를 단계별 스크립트로 나눠 부릅니다.
-#   check:static(서식·ESLint·Steiger·타입·커버리지) · check:build(빌드·용량) → test:e2e(샤드 3개) · test:visual · lhci
+#   check:static(서식·ESLint·Stylelint·Steiger·타입·커버리지) · check:build(빌드·용량) → test:e2e(샤드 3개) · test:visual · lhci
 # 빌드 결과(dist)는 한 번만 만들어 E2E·화면 비교·Lighthouse가 아티팩트로 받아 씁니다.
 jobs:
   changes:

@@ -39,7 +39,9 @@
   inset: 0;
   z-index: -1;
   background: var(--c-card);
+
   --notch: 40px;
+
   clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, 0 100%, 0 var(--notch));
 }
 
@@ -99,7 +101,7 @@
   color: var(--c-crimson);
 }
 
-@media (max-width: 960px) {
+@media (width <= 960px) {
   .card {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -109,7 +111,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (width <= 600px) {
   .card {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }

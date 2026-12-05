@@ -15,15 +15,15 @@
   margin: 0 auto;
 }
 
-.reverse .text {
-  order: 2;
-}
-
 .text {
   display: grid;
   justify-items: start;
   align-content: start;
   gap: 20px;
+}
+
+.reverse .text {
+  order: 2;
 }
 
 .title {
@@ -64,7 +64,7 @@
 }
 
 /* 고정 변형: 넓은 화면에서 섹션을 길게 두고 안쪽을 화면에 붙여, 스크롤 진행도를 데모에 씁니다. */
-@media (min-width: 961px) {
+@media (width >= 961px) {
   .pinned {
     height: 300vh;
     padding-block: 0;
@@ -78,7 +78,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (width <= 960px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }

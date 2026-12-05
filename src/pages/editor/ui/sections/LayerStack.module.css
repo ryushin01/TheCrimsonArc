@@ -134,7 +134,7 @@
   color: var(--c-crimson);
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .demo {
     grid-template-columns: minmax(0, 1fr);
   }

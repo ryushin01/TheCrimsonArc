@@ -54,7 +54,7 @@
 }
 
 /* 디버그용 패널이라 좁은 화면에서는 내용을 가리지 않도록 숨깁니다. */
-@media (max-width: 599px) {
+@media (width <= 599px) {
   .tuning {
     display: none;
   }

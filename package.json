@@ -1,6 +1,6 @@
 {
   "name": "the-crimson-arc",
-  "version": "1.1.14",
+  "version": "1.1.15",
   "private": true,
   "description": "호를 그리는 크림슨 베젤의 가상 기계식 파일럿 워치 The Crimson Arc를 소개하는 Canvas 기반 스크롤·마우스 반응형 브랜드 쇼케이스",
   "type": "module",
@@ -20,6 +20,7 @@
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "lint:css": "stylelint \"**/*.css\"",
     "lint:fsd": "steiger ./src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -35,9 +36,10 @@
     "screenshots": "node scripts/screenshots.mjs",
     "sequence": "node scripts/render-sequence.mjs",
     "lineup": "node scripts/render-lineup.mjs",
-    "check:static": "pnpm format:check && pnpm lint && pnpm lint:fsd && pnpm typecheck && pnpm test:coverage && pnpm coverage:summary",
+    "check:static": "pnpm format:check && pnpm lint && pnpm lint:css && pnpm lint:fsd && pnpm typecheck && pnpm test:coverage && pnpm coverage:summary",
     "check:build": "pnpm build:all && pnpm size",
-    "check": "pnpm check:static && pnpm check:build && pnpm test:e2e && pnpm test:visual && pnpm lhci"
+    "check": "pnpm check:static && pnpm check:build && pnpm test:e2e && pnpm test:visual && pnpm lhci",
+    "prepare": "husky || true"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "5.3.0",
@@ -77,17 +79,32 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "fake-indexeddb": "^6.2.8",
     "globals": "17.14.0",
+    "husky": "9.1.7",
     "jsdom": "31.0.0",
+    "lint-staged": "17.6.3",
     "omggif": "1.0.10",
     "prettier": "3.9.10",
     "sharp": "0.35.5",
     "size-limit": "14.3.0",
     "steiger": "0.10.0",
     "storybook": "10.6.7",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.8",
     "vitest": "5.1.0",
     "web-vitals": "6.2.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix --no-warn-ignored --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.css": [
+      "stylelint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,html}": "prettier --write"
   }
 }
