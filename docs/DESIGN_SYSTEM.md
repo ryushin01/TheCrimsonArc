@@ -16,7 +16,7 @@
 
 ## 글꼴·모양·움직임
 
-- 제목·본문은 Electrolize + 에스코어드림(`--font-display`, `--font-body`), 숫자·코드는 JetBrains Mono Variable(`--font-mono`). 에스코어드림은 수정할 수 없어 받은 파일 그대로 씁니다. 인트로만 `--font-display`를 Zen Dots + 투혼경남체(통파일)로 덮어 씁니다.
+- 제목·본문은 Electrolize + 에스코어드림(`--font-display`, `--font-body`), 숫자·코드는 JetBrains Mono Variable(`--font-mono`). 에스코어드림은 수정할 수 없어 받은 파일 그대로 씁니다. 인트로만 `--font-display` 앞에 Zen Dots(영문)를 둡니다.
 - 모서리는 `--radius: 4px`, 깎은 사각형은 `--notch`와 `--clip-notch`. 간격은 `--gutter`, 머리글 높이 `--header-h`.
 - 움직임은 `--ease-out`, `--ease-in-out`. '움직임 멈춤'과 운영체제 동작 줄이기를 따릅니다.
 
