@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   INTRO_SEEN_KEY,
   type IntroEnv,
+  introFonts,
   markIntroSeen,
   readIntroEnv,
   shouldShowIntro,
@@ -75,5 +76,21 @@ describe('인트로 상태 읽기와 남기기', () => {
     markIntroSeen()
     expect(window.sessionStorage.getItem(INTRO_SEEN_KEY)).toBe('seen')
     expect(readIntroEnv().seen).toBe(true)
+  })
+})
+
+describe('introFonts', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('인트로가 뜨면 인트로 글꼴을, 건너뛰면 빈 목록을 준다', () => {
+    window.history.replaceState(null, '', '/?intro=1')
+    expect(introFonts()).toEqual([
+      '400 1em "Zen Dots"',
+      '400 1em "GFC Red Spirit"',
+    ])
+    window.history.replaceState(null, '', '/?intro=0')
+    expect(introFonts()).toEqual([])
   })
 })
