@@ -4,4 +4,18 @@
 /* 라벨·숫자: 고정폭 가변 글꼴 (unicode-range로 쓰는 글자 묶음만 받음) */
 @import url('@fontsource-variable/jetbrains-mono/wght.css');
 
+/* 인트로 영문(조디악 다이얼 숫자·제목): Zen Dots (라틴 글자만 받음, 굵기 하나) */
+@import url('@fontsource/zen-dots/latin-400.css');
+
+/* 인트로 한글: 투혼경남체 Medium(수정 금지라 통파일, 인트로 안에서만 씀) */
+@font-face {
+  font-family: 'GFC Red Spirit';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/gfc-red-spirit/GFCRedSpirit-Medium.woff2') format('woff2');
+  unicode-range:
+    U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
 /* 한글 제목·본문은 에스코어드림. 수정할 수 없어 통파일로 싣고, mount.tsx의 showFontLoader가 public/fonts/s-core-dream.css를 붙인 뒤 다 받을 때까지 로딩 화면을 보여 줍니다(8초가 지나면 운영체제 고딕). */

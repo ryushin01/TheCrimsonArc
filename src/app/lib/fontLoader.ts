@@ -19,8 +19,14 @@ function loaderElement(): HTMLElement {
   return el
 }
 
-/** 글꼴 CSS를 붙이고 다 받을 때까지 로딩 화면을 보여 줍니다. 다 받거나 제한 시간이 지나면 끝납니다. */
-export function showFontLoader(href: string): Promise<void> {
+/**
+ * 글꼴 CSS를 붙이고 다 받을 때까지 로딩 화면을 보여 줍니다. 다 받거나 제한 시간이 지나면 끝납니다.
+ * extraFonts는 번들 CSS의 글꼴 중 이 페이지가 쓰는 것을 함께 기다릴 때(예: 인트로 글꼴) `굵기 크기 "이름"` 형식으로 넘깁니다.
+ */
+export function showFontLoader(
+  href: string,
+  extraFonts: readonly string[] = [],
+): Promise<void> {
   const root = document.documentElement
   const fonts = document.fonts as FontFaceSet | undefined
   const link = document.createElement('link')
@@ -53,9 +59,10 @@ export function showFontLoader(href: string): Promise<void> {
     setTimeout(() => finish(false), FONT_LOADER_TIMEOUT_MS)
     linkLoaded
       .then(() =>
-        Promise.all(
-          WEIGHTS.map((w) => fonts.load(`${w} 1em "S-Core Dream"`, '가')),
-        ),
+        Promise.all([
+          ...WEIGHTS.map((w) => fonts.load(`${w} 1em "S-Core Dream"`, '가')),
+          ...extraFonts.map((font) => fonts.load(font, '가A')),
+        ]),
       )
       .then(
         () => finish(true),

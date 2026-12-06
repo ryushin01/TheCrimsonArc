@@ -32,6 +32,16 @@ describe('showFontLoader', () => {
     expect(loader()).toBeNull()
   })
 
+  it('함께 기다리라고 넘긴 글꼴도 받는다', async () => {
+    const load = vi.fn().mockResolvedValue([])
+    stubFonts(load)
+    const done = showFontLoader('/fonts.css', ['400 1em "Zen Dots"'])
+    link()?.dispatchEvent(new Event('load'))
+    await done
+    expect(load).toHaveBeenCalledWith('400 1em "Zen Dots"', '가A')
+    expect(load).toHaveBeenCalledTimes(4)
+  })
+
   it('글꼴이 늦으면 제한 시간 뒤에 연다', async () => {
     vi.useFakeTimers()
     stubFonts(() => new Promise(() => {}))
