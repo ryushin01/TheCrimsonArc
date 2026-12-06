@@ -86,10 +86,7 @@ describe('introFonts', () => {
 
   it('인트로가 뜨면 인트로 글꼴을, 건너뛰면 빈 목록을 준다', () => {
     window.history.replaceState(null, '', '/?intro=1')
-    expect(introFonts()).toEqual([
-      '400 1em "Zen Dots"',
-      '400 1em "GFC Red Spirit"',
-    ])
+    expect(introFonts()).toEqual(['400 1em "Zen Dots"'])
     window.history.replaceState(null, '', '/?intro=0')
     expect(introFonts()).toEqual([])
   })

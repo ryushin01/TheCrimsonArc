@@ -33,10 +33,10 @@
   --watch: calc(var(--dial) * 0.138);
   --spin: 120s;
 
-  /* 인트로만 영문은 Zen Dots, 한글은 투혼경남체(둘 다 없으면 기존 글꼴로) */
+  /* 인트로만 영문은 Zen Dots(한글은 기존 에스코어드림) */
   --font-display:
-    'Zen Dots', 'GFC Red Spirit', 'Electrolize', 'S-Core Dream',
-    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    'Zen Dots', 'Electrolize', 'S-Core Dream', 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', sans-serif;
 
   font-family: var(--font-display);
   position: fixed;

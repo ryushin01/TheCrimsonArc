@@ -1,7 +1,7 @@
 # The Crimson Arc - Canvas 파일럿 워치 브랜드 쇼케이스
 
 [![CI](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.1.17-8b0000)
+![version](https://img.shields.io/badge/version-1.1.18-8b0000)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 세계 최초의 특수합금 무브먼트 애쉬 코어(Ash Core)를 품은 가상의 기계식 파일럿 워치 **The Crimson Arc A-01**을 소개하는 스크롤·마우스 반응형 브랜드 쇼케이스입니다. 열두 조합이 공전하는 조디악 다이얼 인트로, 로딩과 빛나는 제목, 360도 회전·분해 이미지 시퀀스, 수천 개의 입자, 색을 바꾸는 3D 구성기를 HTML5 Canvas로 그렸습니다.
@@ -146,7 +146,6 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 | Electrolize    | 영문·숫자 (제목·본문, 큰 제목, 입자·시계판 글자) | 400          |
 | 에스코어드림   | 한글 (제목·본문)                                 | 400·600·700  |
 | Zen Dots       | 인트로 영문·숫자 (제목·다이얼 숫자)              | 400          |
-| 투혼경남체     | 인트로 한글 (소개 문장)                          | 500(Medium)  |
 | JetBrains Mono | 라벨·숫자                                        | 100~800 가변 |
 
 저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다. 에스코어드림은 수정할 수 없는 글꼴이라 받은 파일(woff, 굵기마다 약 350KB)을 그대로 쓰고(`public/fonts/s-core-dream`), 글자가 중간에 바뀌지 않게 다 받을 때까지 베젤이 도는 로딩 화면을 보여 줍니다(8초가 지나면 운영체제 고딕으로 엶). 파일은 HTML에서 바로 받기 시작하고(`preload`), 첫 화면 이미지 시퀀스는 글꼴 뒤에 받습니다.
@@ -157,7 +156,6 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 | ----------------------------------------------------------------- | ---------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Electrolize 글꼴 (영문·숫자 제목·본문, 큰 제목, 입자·시계판 글자) | Gaslight                           | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Electrolize) · [Fontsource](https://fontsource.org/fonts/electrolize)  |
 | Zen Dots 글꼴 (인트로 영문·숫자)                                  | Yoshimichi Ohira                   | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Zen+Dots) · [Fontsource](https://fontsource.org/fonts/zen-dots)        |
-| 투혼경남체 글꼴 (인트로 한글, Medium)                             | 경남FC                             | 무료(웹 임베딩 가능, 수정 금지)      | [눈누](https://noonnu.cc/font_page/1868)                                                                                |
 | 에스코어드림 글꼴 (한글 제목·본문)                                | 에스코어(S-Core)                   | 무료(웹 임베딩 가능, 수정·판매 금지) | [눈누](https://noonnu.cc/font_page/223)                                                                                 |
 | JetBrains Mono 글꼴 (라벨·숫자)                                   | The JetBrains Mono Project Authors | SIL OFL 1.1                          | [JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) · [Fontsource](https://fontsource.org/fonts/jetbrains-mono) |
 | three.js (3D 시계)                                                | three.js authors                   | MIT                                  | [three.js](https://github.com/mrdoob/three.js)                                                                          |
@@ -167,4 +165,4 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 | lil-gui (디버그 패널)                                             | George Michael Brower              | MIT                                  | [lil-gui](https://github.com/georgealways/lil-gui)                                                                      |
 | sharp (시퀀스 이미지 변환)                                        | Lovell Fuller                      | Apache-2.0                           | [sharp](https://github.com/lovell/sharp)                                                                                |
 
-로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 한글 제목·본문은 위 표의 에스코어드림이고, 인트로만 Zen Dots(영문)와 투혼경남체(한글)입니다. 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.
+로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 한글 제목·본문은 위 표의 에스코어드림이고, 인트로 영문만 Zen Dots입니다. 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.

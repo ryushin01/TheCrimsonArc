@@ -73,8 +73,8 @@ export function markIntroSeen(): void {
   }
 }
 
-/** 인트로가 쓰는 글꼴(fonts.css의 Zen Dots·투혼경남체). 로딩 화면이 함께 기다리게 `showFontLoader`에 넘깁니다. */
-const INTRO_FONTS = ['400 1em "Zen Dots"', '400 1em "GFC Red Spirit"']
+/** 인트로가 쓰는 글꼴(fonts.css의 Zen Dots). 로딩 화면이 함께 기다리게 `showFontLoader`에 넘깁니다. */
+const INTRO_FONTS = ['400 1em "Zen Dots"']
 
 /** 이번 방문에 인트로가 뜨면 그 글꼴 목록, 건너뛰면 빈 목록(쓰지 않는 글꼴을 받지 않게) */
 export function introFonts(): readonly string[] {
