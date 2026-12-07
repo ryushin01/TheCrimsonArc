@@ -1,3 +1,5 @@
+// 첫 화면 문구 데이터: 분해 구간의 설명, 핵심 기능 입자 무대의 단계, 사양 표. 화면 코드와 문구를 분리해 문구만 고치기 쉽게 합니다. 가상의 제품이므로 실제 브랜드·수치를 쓰지 않습니다.
+
 /** 360도 분해 구간의 설명. from~to는 구간 스크롤 진행도(0~1)입니다. */
 export interface AnatomyCaption {
   id: string
@@ -49,6 +51,7 @@ export const ANATOMY_CAPTIONS: readonly AnatomyCaption[] = [
   },
 ]
 
+// 핵심 기능 구간의 단계가 그리는 모양: 시계 실루엣 또는 글자
 export type DetailShape = 'silhouette' | 'text'
 
 export interface DetailStep {
@@ -96,6 +99,7 @@ export const DETAIL_STEPS: readonly DetailStep[] = [
   },
 ]
 
+// 사양 표의 한 묶음(제목과 항목들)
 export interface SpecGroup {
   id: string
   title: string

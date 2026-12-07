@@ -1,3 +1,6 @@
+// 구성기(#colors)의 전역 상태를 Jotai로 둔 파일입니다. Jotai는 'atom'이라는 작은 상태 조각을 조합하는 라이브러리입니다.
+// 조합(문자판·케이스·스트랩·조명)과 방향은 별도로 저장하지 않고 주소 검색어에서 읽는 파생 atom이라, 주소 공유와 뒤로 가기가 자연스럽게 맞습니다.
+
 import { atom } from 'jotai'
 import { atomWithLocation } from 'jotai-location'
 import {
@@ -30,8 +33,10 @@ const searchAtom = atom(
   (get) => get(locationAtom).searchParams?.toString() ?? '',
 )
 
+// 검색어를 읽어 조합과 방향으로 해석합니다(config-url.ts, 모르는 값은 기본값).
 const selectionAtom = atom((get) => readConfig(get(searchAtom)))
 
+// 항목마다 나눠 두어, 한 항목(예: 보는 방향)만 바뀌면 조합 객체가 그대로 유지됩니다. (재질을 다시 만들지 않음)
 // 항목마다 나눠 두어, 한 항목(예: 보는 방향)만 바뀌면 조합 객체가 그대로 유지됩니다. (재질을 다시 만들지 않음)
 const dialAtom = atom((get) => get(selectionAtom).config.dial)
 const caseAtom = atom((get) => get(selectionAtom).config.case)
@@ -99,6 +104,7 @@ export function isChronoRunning(
   return chrono ? chrono.running : !paused
 }
 
+// 누른 적이 없으면 상황에 맞는 기본 상태를 만듭니다: 멈춤이면 제품 사진 시각에 멈춘 상태, 아니면 지금 시각에 맞춰 도는 상태.
 function currentChrono(
   chrono: ChronoState | null,
   paused: boolean,
@@ -121,6 +127,7 @@ export const pressPusherAtom = atom(
     // 잰 시간은 시스템 시계와 상관없는 단조 시계로 잽니다.
     const now = performance.now()
     const current = currentChrono(get(chronoAtom), paused, now)
+    // 시작·정지는 토글, 초기화는 0으로 되돌리기입니다. 결과를 상태·푸셔 누른 시각·알림 문구 세 atom에 반영합니다.
     const next =
       pusher === 'startStop'
         ? toggleChrono(current, now)

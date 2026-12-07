@@ -1,3 +1,5 @@
+// 시계 360도 회전·분해 이미지 시퀀스(192장)를 받아 두는 로더입니다. 모두 받으면 오래 걸리므로 두 단계로 받습니다: ① 핵심 프레임(8장마다 한 장)을 먼저 받아 첫 화면을 열고 ② 스크롤을 시작하면 나머지를 간격을 좁혀 가며 받습니다.
+
 import {
   EXPLODE_START,
   SEQUENCE_FRAMES,
@@ -65,6 +67,7 @@ export function sequenceDrawSize(
   return Math.min(height, width * (1.28 - spread * 0.3))
 }
 
+// 프레임이 하나 들어올 때 부르는 구독자 함수
 type Listener = (index: number) => void
 
 /**
@@ -73,9 +76,12 @@ type Listener = (index: number) => void
  * 2단계: 시퀀스 구간에 다가가면 나머지 프레임을 받아 사이를 채웁니다.
  */
 export class SequenceFrames {
+  // 받은 이미지 목록(아직 못 받은 칸은 null). 번호가 곧 프레임 번호입니다.
   readonly frames: (HTMLImageElement | null)[]
+  // 해상도 단계와 형식(AVIF를 지원하면 AVIF, 아니면 WebP)
   size: SequenceSize = 'lg'
   format: SequenceFormat = 'webp'
+  // 진행 단계: idle(시작 전) → keys(핵심 받는 중) → ready(첫 화면 열 수 있음)
   private stage: 'idle' | 'keys' | 'ready' = 'idle'
   private restStarted = false
   private restRequested = false
@@ -86,6 +92,7 @@ export class SequenceFrames {
   private readonly listeners = new Set<Listener>()
   private readonly controller = new AbortController()
 
+  // 총 프레임 수만큼 빈 칸을 만듭니다.
   constructor(private readonly total = SEQUENCE_FRAMES) {
     this.frames = Array.from({ length: total }, () => null)
   }
@@ -102,9 +109,11 @@ export class SequenceFrames {
     }
   }
 
+  // 핵심 프레임 받기를 시작합니다. extra는 글꼴처럼 로딩 진행률에 함께 넣을 다른 작업입니다.
   async start(extra: readonly Promise<unknown>[] = []): Promise<void> {
     if (this.stage !== 'idle') return
     this.stage = 'keys'
+    // 브라우저가 AVIF를 지원하는지, 화면 크기와 기기 배율에 맞는 해상도를 고릅니다.
     const source = sequenceSource(
       await supportsAvif(),
       sequenceDrawSize(window.innerWidth, window.innerHeight),
@@ -113,13 +122,16 @@ export class SequenceFrames {
     this.size = source.size
     this.format = source.format
     const keys = keyFrameIndices(this.total)
+    // 진행률은 '받은 작업 수 ÷ 전체 작업 수'로 loadStore에 남깁니다(첫 화면 로딩 링이 읽음).
     const units = keys.length + extra.length
     let done = 0
     const tick = () => {
       done += 1
       if (this.stage === 'keys') loadStore.set({ progress: done / units })
     }
+    // 제한 시간(12초)이 지나면 다 받지 못했어도 첫 화면을 열고, 나머지는 계속 받습니다.
     const timeout = window.setTimeout(() => this.finishKeys(), LOAD_TIMEOUT_MS)
+    // 동시에 6장씩 받습니다. 실패한 핵심 프레임은 따로 기억했다가 다시 받습니다.
     await Promise.all([
       preloadImages(
         keys.map((index) => sequenceFrameUrl(index, this.size, this.format)),
@@ -167,6 +179,7 @@ export class SequenceFrames {
     )
   }
 
+  // 실패한 프레임을 한 번만 다시 받습니다(같은 프레임을 거듭 요청하지 않음).
   private retryOnce(index: number): void {
     if (this.retried.has(index) || this.frames[index]) return
     this.retried.add(index)
@@ -178,11 +191,13 @@ export class SequenceFrames {
     })
   }
 
+  // 정리: 진행 중인 요청을 모두 취소하고 구독을 지웁니다.
   dispose(): void {
     this.controller.abort()
     this.listeners.clear()
   }
 
+  // 핵심 프레임 단계를 끝내고 로딩 완료를 알립니다. 시간 초과와 정상 완료 중 먼저 오는 쪽만 실행됩니다.
   private finishKeys(): void {
     if (this.stage !== 'keys') return
     this.stage = 'ready'
@@ -190,6 +205,7 @@ export class SequenceFrames {
     if (this.restRequested) this.loadRest()
   }
 
+  // 이미지를 목록에 넣고 구독자에게 알립니다(시퀀스 플레이어가 다시 그림).
   private put(index: number, image: HTMLImageElement): void {
     this.frames[index] = image
     for (const listener of this.listeners) listener(index)
