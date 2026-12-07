@@ -1,3 +1,6 @@
+// 스튜디오의 그리기 화면입니다. 픽셀 그림 한 장을 <canvas> 두 장(그림·겉그림)으로 보여 주고, 마우스·펜·터치(포인터 이벤트)와 키보드(화살표·Space)로 그립니다.
+// 구조: ① pixels 캔버스: 합성한 그림(어니언 스킨 포함) ② overlay 캔버스: 격자와 커서 테두리 ③ stroke: 지금 긋는 한 획의 작업 버퍼. 획이 끝날 때만 상태 저장소에 commit해 되돌리기 한 번에 한 획이 대응합니다.
+
 import {
   type DragEvent,
   type FocusEvent,
@@ -24,6 +27,7 @@ import { useStudio, useStudioStore } from '../model/use-studio'
 import styles from './CanvasView.module.css'
 import panel from './Panel.module.css'
 
+// 지금 긋는 획: 작업 버퍼와 마지막 점, 바뀐 것이 있는지, 어느 레이어·프레임에 그리는지
 interface Stroke {
   buffer: PixelBuffer
   last: Point | null
@@ -33,12 +37,14 @@ interface Stroke {
   tool: Tool
 }
 
+// 캔버스에 초점이 있을 때 쓰는 한 글자 단축키 → 도구 (소문자로 비교)
 const KEY_TOOLS: Record<string, Tool> = {
   b: 'pen',
   e: 'eraser',
   g: 'fill',
   i: 'picker',
 }
+// 어니언 스킨 색: 앞 프레임은 붉게, 뒤 프레임은 푸르게 비춥니다.
 const ONION_PREVIOUS: readonly [number, number, number] = [255, 122, 144]
 const ONION_NEXT: readonly [number, number, number] = [126, 196, 255]
 
@@ -47,6 +53,7 @@ export interface CanvasViewProps {
   onDropFile: (file: File) => void
 }
 
+// 그리기 화면. 마우스·펜·터치와 키보드(화살표 + Space)로 그립니다.
 /** 그리기 화면. 마우스·펜·터치와 키보드(화살표 + Space)로 그립니다. */
 export function CanvasView({ onDropFile }: CanvasViewProps) {
   const store = useStudioStore()
@@ -59,6 +66,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   const tool = useStudio((state) => state.tool)
   const brushSize = useStudio((state) => state.brushSize)
 
+  // DOM 요소와 그리는 도중의 값은 ref에 둡니다. 바뀌어도 다시 렌더할 필요가 없고, 포인터 이동마다 상태를 바꾸면 느려지기 때문입니다.
   const stage = useRef<HTMLDivElement>(null)
   const pixels = useRef<HTMLCanvasElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
@@ -69,12 +77,14 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     visible: false,
     keyboard: false,
   })
+  // zoom이 null이면 화면에 맞춘 배율(fit)을 씁니다.
   const [zoom, setZoom] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
   const [position, setPosition] = useState('')
   const size = useElementSize(stage)
   const helpId = useId()
 
+  // 맞춤 배율: 무대 크기에서 여백 40px을 뺀 영역에 들어가는 가장 큰 정수 배(1~32). 정수배라야 픽셀이 번지지 않습니다.
   const { width, height } = artwork
   const fit = Math.max(
     1,
@@ -87,6 +97,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   )
   const scale = zoom ?? fit
 
+  // 겉그림(격자·커서)을 그립니다. devicePixelRatio에 맞춰 캔버스를 키워 고해상도 화면에서도 선이 또렷합니다.
   const drawOverlay = useCallback(() => {
     const canvas = overlay.current
     const context = canvas?.getContext('2d')
@@ -104,6 +115,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
     context.clearRect(0, 0, cssWidth, cssHeight)
     const state = store.get()
+    // 격자는 한 칸이 6px 이상일 때만 그립니다(작으면 그림이 가려짐). 0.5를 더해 1px 선이 픽셀 경계에 맞게 합니다.
     if (state.grid && scale >= 6) {
       context.strokeStyle = 'rgb(255 255 255 / 9%)'
       context.lineWidth = 1
@@ -118,6 +130,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
       }
       context.stroke()
     }
+    // 커서 테두리: 붓 크기만큼의 사각형. 키보드 조작이면 붉은색 2px로 구분합니다.
     const point = cursor.current
     if (point.visible) {
       const footprint =
@@ -136,6 +149,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     }
   }, [store, width, height, scale])
 
+  // 그림 캔버스를 다시 그립니다: 작품(획 진행 중이면 임시 버퍼 반영)을 합성하고 어니언 스킨을 얹어 putImageData로 씁니다.
   const draw = useCallback(() => {
     const context = pixels.current?.getContext('2d')
     if (!context) {
@@ -148,6 +162,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     if (current)
       art = setCel(art, current.layerId, current.frameId, current.buffer.data)
     const data = compositeFrame(art, state.activeFrameId)
+    // 어니언 스킨: 지금 레이어의 앞(빨강)·뒤(파랑) 프레임을 옅게 비춥니다.
     // 어니언 스킨: 지금 레이어의 앞(빨강)·뒤(파랑) 프레임을 옅게 비춥니다.
     if (state.onionSkin && !state.playing && art.frames.length > 1) {
       const index = findFrameIndex(art, state.activeFrameId)
@@ -177,6 +192,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     drawOverlay()
   }, [store, drawOverlay])
 
+  // 작품·선택·도구 설정이 바뀔 때마다 다시 그립니다.
   useEffect(() => {
     draw()
   }, [
@@ -192,6 +208,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   ])
 
   // ---- 획 (stroke) ----
+  // 획 시작: 스포이트는 색만 고르고, 숨긴 레이어에는 그릴 수 없다고 안내합니다. 그릴 수 있으면 레이어의 지금 그림을 복사해 작업 버퍼로 삼습니다.
   const begin = (at: Point): boolean => {
     const state = store.get()
     const layer = state.artwork.layers.find(
@@ -236,10 +253,12 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
       tool: state.tool,
     }
     extend(at)
+    // 채우기는 클릭 한 번이 곧 한 획이라 바로 끝냅니다.
     if (state.tool === 'fill') finish()
     return true
   }
 
+  // 획 이어 가기: 도구를 적용하고 앞 점과 이어 그립니다.
   const extend = (at: Point) => {
     const current = stroke.current
     if (!current) return
@@ -257,6 +276,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     draw()
   }
 
+  // 획 끝: 바뀐 것이 있을 때만 작품에 반영(commit)합니다. 아무 변화가 없으면 되돌리기 기록을 만들지 않습니다.
   const finish = () => {
     const current = stroke.current
     stroke.current = null
@@ -279,6 +299,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     )
   }
 
+  // Esc로 그리던 획을 버립니다(작품은 건드리지 않았으므로 되돌릴 것이 없음).
   const cancel = () => {
     if (!stroke.current) return
     stroke.current = null
@@ -287,6 +308,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   }
 
   // ---- 포인터 ----
+  // 화면 좌표를 그림 픽셀 좌표로 바꿉니다. 요소 크기 대비 비율로 계산해 확대 배율이나 화면 배율이 달라도 맞습니다.
   const toPixel = (event: PointerEvent<HTMLElement>): Point => {
     const rect = event.currentTarget.getBoundingClientRect()
     return {
@@ -295,6 +317,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     }
   }
 
+  // 왼쪽 버튼만 받고, 포인터를 캡처해 캔버스 밖으로 나가도 획이 이어지게 합니다.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
     event.currentTarget.focus({ preventScroll: true })
@@ -326,6 +349,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   }
 
   // ---- 키보드 ----
+  // 키보드 커서를 이동하고, 위치를 스크린 리더에 알립니다. Space를 누른 채 움직이면 선이 그어집니다.
   const moveCursor = (dx: number, dy: number) => {
     const point = cursor.current
     point.x = Math.min(width - 1, Math.max(0, point.x + dx))
@@ -337,6 +361,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     else drawOverlay()
   }
 
+  // 키보드: 화살표(Shift는 8칸), Space(누르는 동안 그리기), Enter(한 번 찍기), Esc(취소), B·E·G·I(도구), [ ](붓 크기), , .(프레임 이동)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return
     const step = event.shiftKey ? 8 : 1
@@ -395,6 +420,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     if (event.key === ' ') finish()
   }
 
+  // Tab으로 들어올 때만(:focus-visible) 커서를 그림 한가운데에 놓고 보여 줍니다. 마우스 클릭은 포인터 핸들러가 처리합니다.
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.matches(':focus-visible')) return
     const point = cursor.current
@@ -407,6 +433,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     drawOverlay()
   }
 
+  // 초점을 잃으면 그리던 획을 마무리하고 커서를 숨깁니다.
   const onBlur = () => {
     finish()
     cursor.current.keyboard = false
@@ -415,6 +442,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
   }
 
   // ---- 끌어다 놓기 ----
+  // 파일을 끌어다 놓으면 새 레이어로 가져옵니다.
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
     if (!event.dataTransfer.types.includes('Files')) return
     event.preventDefault()
@@ -429,11 +457,13 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     if (file) onDropFile(file)
   }
 
+  // 지금 레이어 이름(상단 정보 줄용)
   const layerName =
     artwork.layers.find((layer) => layer.id === activeLayerId)?.name ?? ''
 
   return (
     <section className={styles.view} aria-label="캔버스">
+      {/* 상단 줄: 작품 크기·레이어·도구와 확대·축소 버튼(1~32배) */}
       <div className={styles.bar}>
         <p className={panel.fieldLabel}>
           {width}×{height} · ‘{layerName}’ 레이어 · {TOOL_LABELS[tool]}
@@ -469,6 +499,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
         </div>
       </div>
 
+      {/* 무대: 끌어다 놓기는 보조 수단이고, 키보드로는 [레이어로 가져오기] 버튼을 씁니다. */}
       {/* 끌어다 놓기는 보조 수단이고, 키보드로는 [레이어로 가져오기] 버튼을 씁니다. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
@@ -480,6 +511,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
       >
+        {/* 그리기 면: role="application"으로 스크린 리더가 화살표·Space를 가로채지 않고 앱에 넘기게 하고, aria-describedby로 아래 사용법 문단을 연결합니다. */}
         {/* 그리기 면은 화살표·Space 입력을 직접 받아야 하므로 application 역할과 tabIndex를 씁니다. */}
         {/* eslint-disable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions */}
         <div
@@ -499,6 +531,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
           onFocus={onFocus}
           onBlur={onBlur}
         >
+          {/* 그림 캔버스와 겉그림 캔버스는 시각용이라 스크린 리더에서 숨깁니다(aria-hidden). 같은 정보는 위치 안내와 상태 줄로 전달합니다. */}
           <canvas
             ref={pixels}
             className={styles.pixels}
@@ -511,6 +544,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
         {/* eslint-enable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions */}
       </div>
 
+      {/* 키보드 사용법 안내 (캔버스에 aria-describedby로 연결됨) */}
       <p id={helpId} className={styles.help}>
         캔버스를 고른 뒤 <kbd>화살표</kbd>로 커서를 옮기고(<kbd>Shift</kbd>를
         함께 누르면 8칸) <kbd>Space</kbd>를 누른 채 움직이면 그립니다.{' '}
@@ -519,6 +553,7 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
         ·<kbd>]</kbd>는 붓 크기, <kbd>,</kbd>·<kbd>.</kbd>는 앞뒤 프레임입니다.
         이미지 파일을 끌어다 놓으면 새 레이어로 들어갑니다.
       </p>
+      {/* 키보드 커서 위치를 알리는 상태 영역(role="status") */}
       <p role="status" className="visually-hidden">
         {position}
       </p>
