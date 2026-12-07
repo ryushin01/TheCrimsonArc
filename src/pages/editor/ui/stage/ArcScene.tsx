@@ -1,3 +1,6 @@
+// 크림슨 호 3D 무대의 장면입니다. 모양(arc-geometry)을 조각 여러 장으로 겹쳐 놓고, 스크롤 진행도·마우스 위치에 따라 위치·회전·간격을 매 프레임 바꿉니다.
+// 핵심 기법: ① 값은 전부 ref·저장소에서 읽어 React를 다시 그리지 않음 ② damp로 목표값에 부드럽게 접근 ③ 3D 점을 화면 좌표로 투영(project)해 소개 섹션의 지시선(앵커)에 알림
+
 import { Environment, Grid, Lightformer, Sparkles } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
@@ -24,11 +27,13 @@ import {
 import { createScratchTexture } from './scratch-texture'
 import { Streaks, type StreaksHandle } from './Streaks'
 
+// 부모에게 투명도를 알리는 콜백(무대가 스크롤로 사라질 때)
 export interface ArcSceneProps {
   /** 무대 전체 불투명도 (스크롤로 사라질 때) */
   onFade: (opacity: number) => void
 }
 
+// 투영 계산에 되풀이 쓰는 벡터(매 프레임 새로 만들면 쓰레기 수집이 잦아집니다)
 const projected = new Vector3()
 
 /**
@@ -38,6 +43,7 @@ const projected = new Vector3()
  * - 작동 원리: 빛줄기 속으로 멀어지며 사라짐
  */
 export function ArcScene({ onFade }: ArcSceneProps) {
+  // 튜닝 패널의 값을 하나씩 구독합니다. 바뀔 때만 이 컴포넌트가 다시 그려집니다.
   const sliceCount = useTuningValue('sliceCount')
   const arcColor = useTuningValue('arcColor')
   const deepColor = useTuningValue('arcDeepColor')
@@ -51,11 +57,13 @@ export function ArcScene({ onFade }: ArcSceneProps) {
   const size = useThree((state) => state.size)
   const camera = useThree((state) => state.camera)
 
+  // three.js 객체들과 매 프레임 바뀌는 진행도는 ref에 둡니다(React 상태 갱신 없이 값을 읽고 쓰려고).
   const root = useRef<Group>(null)
   const spinner = useRef<Group>(null)
   const slices = useRef<Array<Mesh | null>>([])
   const grid = useRef<Mesh>(null)
   const streaks = useRef<StreaksHandle>(null)
+  // 구간별 진행도(0~1)를 damp로 따라가는 현재 값, 마우스 따라가기 값, 흔들림 각도
   const motion = useRef({
     hero: 0,
     about: 0,
@@ -65,8 +73,10 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     spin: 0,
   })
 
+  // 모양과 질감은 한 번만 만듭니다(useMemo).
   const geometry = useMemo(() => createArcSliceGeometry(), [])
   const texture = useMemo(() => createScratchTexture(), [])
+  // 조각 수만큼 재질을 만듭니다. 색·광택은 아래 효과가 칠합니다.
   const materials = useMemo(
     () =>
       Array.from(
@@ -81,6 +91,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     [sliceCount, texture],
   )
 
+  // 조각마다 뒤쪽은 짙은 버건디, 앞쪽은 밝은 크림슨으로 칠합니다. lerp(t)로 두 색 사이를 조각 순서대로 섞습니다.
   // 조각마다 뒤쪽은 짙은 버건디, 앞쪽은 밝은 크림슨으로 칠합니다.
   useEffect(() => {
     const front = new Color(arcColor)
@@ -96,6 +107,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     })
   }, [materials, arcColor, deepColor, metalness, roughness, clearcoat, scratch])
 
+  // 컴포넌트가 사라지거나 재질이 바뀔 때 GPU 자원을 반환합니다.
   useEffect(
     () => () => {
       for (const material of materials) material.dispose()
@@ -110,6 +122,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     [geometry, texture],
   )
 
+  // 매 프레임: ① 진행도 갱신 ② 위치·크기·회전 ③ 조각 간격 ④ 바닥 격자 ⑤ 빛줄기 ⑥ 앵커 좌표 ⑦ 투명도 알림. dt는 0.1초로 제한해 탭이 멈췄다 돌아와도 튀지 않게 합니다.
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1)
     const tuning = tuningStore.get()
@@ -117,6 +130,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     const pointer = pointerStore.get()
     const m = motion.current
 
+    // 첫 화면은 '떠나는 정도', 소개는 '고정되어 있는 동안', 과정은 '지나가는 정도'를 진행도로 씁니다.
     m.hero = damp(m.hero, chapterProgress('hero', 'leaving'), 7, dt)
     m.about = damp(m.about, chapterProgress('about', 'pinned'), 7, dt)
     m.process = damp(m.process, chapterProgress('process', 'through'), 7, dt)
@@ -126,6 +140,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     m.py = damp(m.py, pointer.y, follow, dt)
     if (!isPaused) m.spin += dt * tuning.spinSpeed
 
+    // smoothstep(a, b, x): x가 a~b 사이에서 0→1로 부드럽게 변하는 곡선입니다. 구간 진입(enter)·조각 펼침(explode)·날아감(fly)에 씁니다.
     const wide = size.width >= 900
     const enter = smoothstep(0, 1, m.hero)
     const explode =
@@ -136,6 +151,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     const rootGroup = root.current
     const spin = spinner.current
     if (!rootGroup || !spin) return
+    // 넓은 화면은 호를 오른쪽에, 좁은 화면은 위쪽 가운데에 놓습니다. 지나가며(fly) 멀리 날아갑니다(z를 -30).
     rootGroup.position.set(
       lerp(wide ? 1.85 : 0, wide ? 0.95 : 0, enter),
       lerp(wide ? 0.32 : 0.95, wide ? 0 : 0.85, enter) + fly * 2.2,
@@ -143,11 +159,13 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     )
     rootGroup.visible = fly < 0.98
     rootGroup.scale.setScalar(lerp(wide ? 1.2 : 0.78, wide ? 1 : 0.7, enter))
+    // 기본 흔들림(사인파) + 마우스 기울기 + 소개에서 펼칠 때의 회전
     spin.rotation.y =
       Math.sin(m.spin) * 0.36 + m.px * 0.42 * tilt - explode * 0.8
     spin.rotation.x = -m.py * 0.26 * tilt + 0.05 + explode * 0.38
     spin.rotation.z = Math.sin(m.spin * 0.7) * 0.035
 
+    // 조각들을 z축으로 나란히 놓고, 펼칠수록(explode) 간격을 벌립니다.
     const count = slices.current.length
     slices.current.forEach((mesh, index) => {
       if (!mesh) return
@@ -155,6 +173,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
       mesh.position.z = (index - (count - 1) / 2) * gap
     })
 
+    // drei Grid의 셰이더 값(fadeDistance)을 바꿔 격자가 보였다 사라지게 합니다. bell은 올라갔다 내려오는 종 모양 곡선입니다.
     const gridMaterial = grid.current?.material as ShaderMaterial | undefined
     if (gridMaterial?.uniforms?.fadeDistance) {
       const visible = tuning.grid ? bell(m.about, 0.02, 0.3, 0.82, 1) : 0
@@ -162,8 +181,10 @@ export function ArcScene({ onFade }: ArcSceneProps) {
       if (grid.current) grid.current.visible = visible > 0.001
     }
 
+    // 빛줄기(Streaks)를 갱신합니다.
     streaks.current?.update(dt, bell(m.process, 0.04, 0.24, 0.6, 0.8), isPaused)
 
+    // 소개 섹션의 지시선이 가리킬 화면 좌표: 앞쪽 조각 4장의 바깥 테두리
     // 소개 섹션의 지시선이 가리킬 화면 좌표: 앞쪽 조각 4장의 바깥 테두리
     rootGroup.updateMatrixWorld(true)
     const showAnchors = m.about > 0.04 && m.about < 0.96
@@ -173,13 +194,16 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         anchorStore.set(i, 0, 0, false)
         continue
       }
+      // 호의 바깥 가장자리 위의 점(각도 순서대로 네 개)
       const angle = Math.PI * (0.84 - i * 0.22)
       projected.set(
         Math.cos(angle) * ARC_OUTER,
         Math.sin(angle) * ARC_OUTER + ARC_OFFSET_Y,
         SLICE_DEPTH / 2,
       )
+      // localToWorld로 월드 좌표로, project(camera)로 -1~1 화면 좌표로 바꿉니다.
       mesh.localToWorld(projected).project(camera)
+      // -1~1을 CSS 픽셀로 바꿉니다(y는 위아래가 반대라 부호를 뒤집음). z가 1보다 크면 카메라 뒤라 숨깁니다.
       anchorStore.set(
         i,
         (projected.x * 0.5 + 0.5) * size.width,
@@ -188,11 +212,13 @@ export function ArcScene({ onFade }: ArcSceneProps) {
       )
     }
 
+    // 스크롤이 과정 구간 끝에 다가가면 무대 전체를 서서히 지웁니다.
     onFade(1 - smoothstep(0.66, 0.82, m.process))
   })
 
   return (
     <>
+      {/* 조명: 은은한 주변광과 방향광 두 개(밝은 흰색, 붉은 보조광) */}
       <ambientLight intensity={0.45} />
       <directionalLight position={[3, 5, 6]} intensity={2.4} color="#fff1ea" />
       <directionalLight
@@ -200,6 +226,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         intensity={1.2}
         color="#ff8a74"
       />
+      {/* 금속 반사용 환경: 외부 파일 없이 라이트포머(빛 평면)로 직접 만듭니다. */}
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
@@ -225,6 +252,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         />
       </Environment>
 
+      {/* 조각 묶음: 바깥 그룹(위치·크기)과 안쪽 그룹(회전)을 나눠 두 변환이 섞이지 않게 합니다. key는 재질의 uuid입니다. */}
       <group ref={root}>
         <group ref={spinner}>
           {materials.map((material, index) => (
@@ -240,6 +268,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         </group>
       </group>
 
+      {/* 반짝이 입자: 튜닝 패널에서 켜고 끄며, '움직임 멈춤'이면 속도 0 */}
       {sparkles ? (
         <Sparkles
           count={sparkleCount}
@@ -251,6 +280,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         />
       ) : null}
 
+      {/* 바닥 격자: 소개 구간에서만 나타납니다(셰이더 fadeDistance로 조절). */}
       <Grid
         ref={grid}
         position={[0, -1.3, 0]}
@@ -265,6 +295,7 @@ export function ArcScene({ onFade }: ArcSceneProps) {
         fadeStrength={1.3}
       />
 
+      {/* 작동 원리 구간의 빛줄기 */}
       <Streaks ref={streaks} />
     </>
   )
