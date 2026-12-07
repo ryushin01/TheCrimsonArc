@@ -139,6 +139,7 @@
 .text:focus-visible,
 .action:focus-visible,
 .check input:focus-visible,
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .range input:focus-visible {
   outline: 3px solid var(--c-studio-text);
   outline-offset: 2px;

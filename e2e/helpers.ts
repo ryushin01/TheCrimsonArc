@@ -1,3 +1,5 @@
+// E2E 테스트들이 함께 쓰는 도우미: 접근성(axe) 검사, 키보드 이동(WebKit은 Alt+Tab), 테스트용 GIF 만들기 등.
+
 import AxeBuilder from '@axe-core/playwright'
 import { type Page, expect } from '@playwright/test'
 import { encodeAnimation } from '../src/shared/lib/gif'

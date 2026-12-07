@@ -1,3 +1,5 @@
+/* 머리글: 고정 막대, 주 메뉴, 좁은 화면 펼침 메뉴. 색조·스크롤 상태는 data 속성으로 바꿉니다. */
+
 .header {
   position: fixed;
   inset: 0 0 auto;

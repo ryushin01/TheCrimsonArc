@@ -1,3 +1,5 @@
+// 첫 화면 인트로의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { INTRO_SEEN_KEY } from '../../lib/intro'
 import { INTRO_ENTER_MS, Intro } from './Intro'

@@ -1,3 +1,5 @@
+// 프로덕션 빌드를 실제 브라우저(Playwright)로 열어 '첫 화면 인트로 (조디악 다이얼)'을(를) 검사합니다.
+
 import { type Page, expect, test } from '@playwright/test'
 import { axeViolations, collectErrors, tabKey } from './helpers'
 

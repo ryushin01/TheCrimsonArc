@@ -1,3 +1,5 @@
+/* 실험실 구간: 링크 카드 목록. */
+
 .lab {
   display: grid;
   gap: clamp(32px, 6vh, 56px);
@@ -62,6 +64,7 @@
   inset: 0;
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .link:focus-visible {
   outline: none;
 }

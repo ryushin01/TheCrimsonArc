@@ -1,3 +1,5 @@
+/* 큰 표시용 제목: 줄 들여쓰기와 강조 색. */
+
 .heading {
   display: flex;
   flex-direction: column;

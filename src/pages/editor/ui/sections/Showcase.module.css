@@ -1,3 +1,5 @@
+/* 기능 소개 구간 공통 틀: 설명과 데모의 두 칸 격자. */
+
 .section {
   position: relative;
   z-index: 2;

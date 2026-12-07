@@ -1,3 +1,5 @@
+/* 공용 대화상자(<dialog>): 배경막, 머리, 닫기 버튼, 밝은·어두운 변형. */
+
 .dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

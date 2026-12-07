@@ -1,3 +1,5 @@
+/* 페이지 뒤에 고정되는 3D 무대 컨테이너. */
+
 .stage {
   position: fixed;
   inset: 0;

@@ -1,3 +1,5 @@
+/* 레이어 데모: CSS 3D로 겹쳐 펼친 레이어와 체크 목록. */
+
 .demo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 200px);

@@ -1,3 +1,5 @@
+// 성능 비교의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { COUNTS, createSwarm, resultsToMarkdown, stepSwarm } from './bench'
 
 describe('성능 비교', () => {

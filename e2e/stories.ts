@@ -1,3 +1,5 @@
+// 빌드한 Storybook의 index.json을 읽어 모든 스토리 목록을 돌려줍니다(storybook.spec.ts가 스토리마다 axe 검사를 돌림).
+
 import { readFileSync } from 'node:fs'
 
 export interface StoryEntry {

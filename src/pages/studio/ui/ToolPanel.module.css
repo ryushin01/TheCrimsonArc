@@ -1,3 +1,5 @@
+/* 도구 패널: 도구 라디오, 색 견본, 직접 고르기. */
+
 .tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -36,6 +38,7 @@
 }
 
 .tool:has(input:focus-visible),
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .swatch:has(input:focus-visible) {
   outline: 3px solid var(--c-studio-text);
   outline-offset: 2px;

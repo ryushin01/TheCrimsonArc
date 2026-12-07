@@ -1,3 +1,5 @@
+// 시계 모델 설정의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { DEFAULT_CONFIG, DIALS } from './config'
 import { explodeOffset } from './explode'
 import { handAngles, showcaseTime } from './time'

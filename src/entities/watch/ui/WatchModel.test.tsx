@@ -1,3 +1,5 @@
+// WatchModel의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import ReactThreeTestRenderer from '@react-three/test-renderer'
 import type { Group, Mesh } from 'three'
 import { DEFAULT_CONFIG } from '../model/config'
