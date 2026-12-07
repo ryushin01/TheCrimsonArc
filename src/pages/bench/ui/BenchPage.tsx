@@ -67,7 +67,7 @@ async function measure(
       context.fillStyle = '#ff5470'
       context.fill()
     }
-  // DOM: 입자마다 <div>를 만들고 transform으로 위치만 바꿉니다(레이아웃을 건드리지 않는 속성).
+    // DOM: 입자마다 <div>를 만들고 transform으로 위치만 바꿉니다(레이아웃을 건드리지 않는 속성).
   } else if (technique === 'dom') {
     const layer = document.createElement('div')
     layer.className = styles.layer ?? ''
@@ -84,7 +84,7 @@ async function measure(
           `translate(${particle.x - 1}px, ${particle.y - 1}px)`
       })
     }
-  // SVG: 입자마다 <rect>를 만들고 x·y 속성을 바꿉니다.
+    // SVG: 입자마다 <rect>를 만들고 x·y 속성을 바꿉니다.
   } else {
     const svg = document.createElementNS(SVG_NS, 'svg')
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
