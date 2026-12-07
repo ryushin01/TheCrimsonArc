@@ -1,3 +1,5 @@
+// 조합 링크 복사 버튼: 클립보드에 주소를 쓰고 결과를 상태 영역(role="status")으로 알립니다.
+
 import { useState } from 'react'
 import styles from './ConfigControls.module.css'
 
@@ -8,9 +10,11 @@ export interface ShareLinkProps {
 
 /** 지금 조합을 여는 주소를 복사합니다. 결과는 처음부터 있는 상태 영역으로 알립니다. */
 export function ShareLink({ url }: ShareLinkProps) {
+  // 결과 문구와 알림 횟수(같은 문구를 다시 읽히게 하려는 번호)
   const [message, setMessage] = useState('')
   const [count, setCount] = useState(0)
 
+  // navigator.clipboard.writeText는 보안 컨텍스트가 아니거나 권한이 없으면 실패하므로 try로 감싸고 대안을 안내합니다.
   const copy = async () => {
     let next: string
     try {
