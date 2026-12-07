@@ -53,8 +53,11 @@ export function SiteHeader({
       setMenuOpen(false)
       if (focusInside) menuButtonRef.current?.focus()
     }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    const listeners = new AbortController()
+    document.addEventListener('keydown', onKeyDown, {
+      signal: listeners.signal,
+    })
+    return () => listeners.abort()
   }, [menuOpen])
 
   const links = (onNavigate?: () => void) => (

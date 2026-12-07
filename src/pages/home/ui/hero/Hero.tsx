@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useEffectEvent, useId, useRef } from 'react'
 import { useMotion } from '@/shared/lib/motion'
 import { Icon } from '@/shared/ui/icon'
 import {
@@ -27,13 +27,13 @@ export function Hero() {
   const hostRef = useRef<HTMLElement>(null)
   const controllerRef = useRef<HeroCanvasController | null>(null)
   const { paused } = useMotion()
-  const pausedRef = useRef(paused)
+  const readPaused = useEffectEvent(() => paused)
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
     const controller = mountHeroCanvas(host, styles.canvas, {
-      paused: pausedRef.current,
+      paused: readPaused(),
     })
     controllerRef.current = controller
     return () => {
@@ -43,7 +43,6 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
-    pausedRef.current = paused
     controllerRef.current?.setPaused(paused)
   }, [paused])
 

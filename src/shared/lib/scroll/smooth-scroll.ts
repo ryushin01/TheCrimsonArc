@@ -27,10 +27,14 @@ export function useSmoothScroll(enabled: boolean): void {
       const onScroll = () => {
         if (!frame) frame = requestAnimationFrame(update)
       }
+      const listeners = new AbortController()
       update()
-      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('scroll', onScroll, {
+        passive: true,
+        signal: listeners.signal,
+      })
       return () => {
-        window.removeEventListener('scroll', onScroll)
+        listeners.abort()
         if (frame) cancelAnimationFrame(frame)
         scrollStore.set({ velocity: 0 })
       }
@@ -95,7 +99,10 @@ export function useHashLinks(smooth: boolean): void {
       if (event.defaultPrevented || event.button !== 0) return
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return
-      const link = (event.target as Element | null)?.closest?.('a[href^="#"]')
+      const link =
+        event.target instanceof Element
+          ? event.target.closest('a[href^="#"]')
+          : null
       if (!(link instanceof HTMLAnchorElement)) return
       const id = decodeURIComponent(link.hash.slice(1))
       const target = id ? document.getElementById(id) : null
@@ -106,7 +113,8 @@ export function useHashLinks(smooth: boolean): void {
         window.history.pushState(null, '', link.hash)
       }
     }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    const listeners = new AbortController()
+    document.addEventListener('click', onClick, { signal: listeners.signal })
+    return () => listeners.abort()
   }, [smooth])
 }

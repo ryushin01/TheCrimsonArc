@@ -11,9 +11,10 @@ export function useHeaderTone(headerHeight = 72): 'light' | 'dark' {
   )
 
   useEffect(() => {
+    const listeners = new AbortController()
     const onResize = () => setViewportHeight(window.innerHeight)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('resize', onResize, { signal: listeners.signal })
+    return () => listeners.abort()
   }, [])
 
   useEffect(() => {
@@ -52,9 +53,13 @@ export function useScrolled(offset = 24): boolean {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > offset)
+    const listeners = new AbortController()
     update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    window.addEventListener('scroll', update, {
+      passive: true,
+      signal: listeners.signal,
+    })
+    return () => listeners.abort()
   }, [offset])
   return scrolled
 }

@@ -3,6 +3,7 @@ import {
   type SyntheticEvent,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -60,11 +61,11 @@ function absorbTrailingInput(): void {
   releaseTrailingInput?.()
   let quiet = 0
   let limit = 0
+  const listeners = new AbortController()
   const stop = () => {
     window.clearTimeout(quiet)
     window.clearTimeout(limit)
-    window.removeEventListener('wheel', onWheel, true)
-    window.removeEventListener('keydown', onKeyDown, true)
+    listeners.abort()
     if (releaseTrailingInput === stop) releaseTrailingInput = null
   }
   const extend = () => {
@@ -83,8 +84,15 @@ function absorbTrailingInput(): void {
   function onKeyDown(event: KeyboardEvent) {
     if (event.repeat && SCROLL_KEYS.has(event.key)) block(event)
   }
-  window.addEventListener('wheel', onWheel, { capture: true, passive: false })
-  window.addEventListener('keydown', onKeyDown, true)
+  window.addEventListener('wheel', onWheel, {
+    capture: true,
+    passive: false,
+    signal: listeners.signal,
+  })
+  window.addEventListener('keydown', onKeyDown, {
+    capture: true,
+    signal: listeners.signal,
+  })
   limit = window.setTimeout(stop, TRAILING_MAX_MS)
   releaseTrailingInput = stop
   extend()
@@ -107,10 +115,6 @@ export function Intro({ onDone }: IntroProps) {
   const phaseRef = useRef<Phase>('waiting')
   const titleId = useId()
   const leadId = useId()
-  const onDoneRef = useRef(onDone)
-  useEffect(() => {
-    onDoneRef.current = onDone
-  })
 
   const moveTo = useCallback((next: Phase) => {
     phaseRef.current = next
@@ -119,13 +123,13 @@ export function Intro({ onDone }: IntroProps) {
 
   // 닫히면(들어가기를 마쳤거나 Esc로 건너뜀, 또는 열 수 없을 때) 한 번만 첫 화면을 돌려줍니다.
   const doneRef = useRef(false)
-  const done = useCallback(() => {
+  const done = useEffectEvent(() => {
     if (doneRef.current) return
     doneRef.current = true
     delete document.documentElement.dataset.intro
     absorbTrailingInput()
-    onDoneRef.current()
-  }, [])
+    onDone()
+  })
 
   // 글꼴 로딩 화면이 사라지는 바로 그 작업 안에서 열어, 사이에 첫 화면이 비치지 않게 합니다.
   // (whenFontsSettled는 로딩 화면을 없애는 작업의 마이크로태스크에서 끝납니다.)
@@ -156,7 +160,7 @@ export function Intro({ onDone }: IntroProps) {
       active = false
       delete root.dataset.intro
     }
-  }, [moveTo, done])
+  }, [moveTo])
 
   const enter = useCallback(() => {
     if (phaseRef.current === 'open') moveTo('entering')
@@ -180,12 +184,13 @@ export function Intro({ onDone }: IntroProps) {
     }
     const observer = new MutationObserver(onClosed)
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
-    dialog.addEventListener('close', onClosed)
+    const controller = new AbortController()
+    dialog.addEventListener('close', onClosed, { signal: controller.signal })
     return () => {
       observer.disconnect()
-      dialog.removeEventListener('close', onClosed)
+      controller.abort()
     }
-  }, [done])
+  }, [])
 
   // 버튼 말고도 휠을 아래로 굴리거나, 화면을 위로 밀거나, 아래 화살표·Page Down을 누르거나, 화면을 눌러도 들어갑니다.
   useEffect(() => {
@@ -221,18 +226,17 @@ export function Intro({ onDone }: IntroProps) {
         enter()
       }
     }
-    dialog.addEventListener('wheel', onWheel, { passive: false })
-    dialog.addEventListener('touchstart', onTouchStart, { passive: true })
-    dialog.addEventListener('touchmove', onTouchMove, { passive: true })
-    dialog.addEventListener('keydown', onKeyDown)
-    dialog.addEventListener('click', enter)
-    return () => {
-      dialog.removeEventListener('wheel', onWheel)
-      dialog.removeEventListener('touchstart', onTouchStart)
-      dialog.removeEventListener('touchmove', onTouchMove)
-      dialog.removeEventListener('keydown', onKeyDown)
-      dialog.removeEventListener('click', enter)
-    }
+    const controller = new AbortController()
+    const { signal } = controller
+    dialog.addEventListener('wheel', onWheel, { passive: false, signal })
+    dialog.addEventListener('touchstart', onTouchStart, {
+      passive: true,
+      signal,
+    })
+    dialog.addEventListener('touchmove', onTouchMove, { passive: true, signal })
+    dialog.addEventListener('keydown', onKeyDown, { signal })
+    dialog.addEventListener('click', enter, { signal })
+    return () => controller.abort()
   }, [enter])
 
   // 글꼴(약 1MB)을 받는 동안에는 시계 이미지를 받지 않아 대역폭을 나눠 쓰지 않습니다.

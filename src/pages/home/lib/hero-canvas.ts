@@ -230,9 +230,11 @@ export function mountHeroCanvas(
   }
   const onPointerLeave = () =>
     send({ type: 'pointer', x: 0, y: 0, active: false })
-  host.addEventListener('pointermove', onPointerMove, { passive: true })
-  host.addEventListener('pointerleave', onPointerLeave)
-  host.addEventListener('pointercancel', onPointerLeave)
+  const listeners = new AbortController()
+  const { signal } = listeners
+  host.addEventListener('pointermove', onPointerMove, { passive: true, signal })
+  host.addEventListener('pointerleave', onPointerLeave, { signal })
+  host.addEventListener('pointercancel', onPointerLeave, { signal })
 
   const visibility = new IntersectionObserver(([entry]) => {
     if (!entry) return
@@ -255,9 +257,7 @@ export function mountHeroCanvas(
       stopLoad()
       stopTuning()
       visibility.disconnect()
-      host.removeEventListener('pointermove', onPointerMove)
-      host.removeEventListener('pointerleave', onPointerLeave)
-      host.removeEventListener('pointercancel', onPointerLeave)
+      listeners.abort()
       channel?.stop()
       canvas.remove()
       heroRuntime.mode = 'none'

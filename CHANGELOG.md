@@ -1,5 +1,16 @@
 # 버전 기록
 
+## 1.2.0 (2026-12-08)
+
+React 19.3의 최신 API로 코드를 정리했습니다. 디자인과 오프라인 동작은 그대로이고, 구성기 설명 문구만 부드럽게 바뀝니다.
+
+- 화면 전환: 구성기에서 견본을 고르면 조합 설명·조명 안내 문구가 `<ViewTransition>` 교차 페이드로 바뀜. 견본(라디오)은 바로 반응하고 문구만 `useDeferredValue`로 한 박자 뒤에 바뀜. 동작 줄이기·'움직임 멈춤'에서는 화면 전환 애니메이션을 끔(가상 요소는 기존 `*` 규칙에 걸리지 않아 `base.css`에 따로 둠)
+- `useEffectEvent`: 최신 값을 ref에 베껴 두던 6곳(대화상자의 `onClose`, `useFrameLoop`의 콜백, 인트로의 `onDone`, 첫 화면의 정지 상태, 시계 모델의 `onReady`, 성능 비교의 `window.__runBench`)을 이펙트 이벤트로. 성능 비교는 렌더마다 전역 함수를 다시 붙이지 않음
+- 시계 모델의 `explodeRef` 제거: R3F `useFrame`은 늘 최신 콜백을 부르므로 prop을 바로 읽음
+- 이벤트 리스너 정리: `removeEventListener` 짝 대신 `AbortController`의 `signal` 하나로 한 번에 뗌(인트로·대화상자·머리글·스크롤·입자·첫 화면 캔버스·스튜디오 단축키 등 13개 파일)
+- 공통화: 견본 id 목록 `DIAL_IDS`·`CASE_IDS`·`STRAP_IDS`·`LIGHT_IDS`를 `entities/watch`에 두고 타입도 여기서 만듦. 구성기·공유 주소의 `Object.keys(...) as` 단언 8곳과 `pick`의 단언 2곳, 이벤트 대상의 단언 3곳을 없앰
+- `useContext` 대신 React 19의 `use(StudioContext)`
+
 ## 1.1.18 (2026-12-06)
 
 - 수정: 인트로 한글 글꼴 투혼경남체를 뺌. 눈누 라이선스에 복제·배포 금지가 있어 저장소에 넣어 배포할 수 없다고 판단함. 인트로 한글은 기존 에스코어드림으로 돌아가고 영문 Zen Dots는 그대로, 글꼴 로딩 화면은 Zen Dots만 함께 기다림

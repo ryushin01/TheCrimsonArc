@@ -1,10 +1,10 @@
-import { createContext, useContext, useSyncExternalStore } from 'react'
+import { createContext, use, useSyncExternalStore } from 'react'
 import type { StudioState, StudioStore } from './studio-store'
 
 export const StudioContext = createContext<StudioStore | null>(null)
 
 export function useStudioStore(): StudioStore {
-  const store = useContext(StudioContext)
+  const store = use(StudioContext)
   if (!store) throw new Error('StudioContext 안에서만 쓸 수 있습니다.')
   return store
 }

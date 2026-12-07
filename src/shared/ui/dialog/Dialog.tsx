@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useId, useRef } from 'react'
 import { cx } from '@/shared/lib/classnames'
 import { Icon } from '../icon'
 import styles from './Dialog.module.css'
@@ -36,22 +36,26 @@ export function Dialog({
   const lastTrigger = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const descriptionId = useId()
-  const onCloseRef = useRef(onClose)
-  useEffect(() => {
-    onCloseRef.current = onClose
-  })
+  const notifyClose = useEffectEvent(() => onClose())
 
   useEffect(() => {
+    const controller = new AbortController()
     const remember = (event: MouseEvent) => {
-      const target = (event.target as Element | null)?.closest?.(
-        'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      )
+      const target =
+        event.target instanceof Element
+          ? event.target.closest(
+              'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+            )
+          : null
       if (target instanceof HTMLElement && !ref.current?.contains(target)) {
         lastTrigger.current = target
       }
     }
-    document.addEventListener('click', remember, true)
-    return () => document.removeEventListener('click', remember, true)
+    document.addEventListener('click', remember, {
+      capture: true,
+      signal: controller.signal,
+    })
+    return () => controller.abort()
   }, [])
 
   useEffect(() => {
@@ -74,14 +78,15 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
+    const controller = new AbortController()
     const handleClose = () => {
-      onCloseRef.current()
+      notifyClose()
       const target = opener.current
       opener.current = null
       if (target?.isConnected) target.focus()
     }
-    dialog.addEventListener('close', handleClose)
-    return () => dialog.removeEventListener('close', handleClose)
+    dialog.addEventListener('close', handleClose, { signal: controller.signal })
+    return () => controller.abort()
   }, [])
 
   return (

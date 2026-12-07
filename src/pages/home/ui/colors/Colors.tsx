@@ -1,12 +1,24 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import {
+  Suspense,
+  ViewTransition,
+  lazy,
+  useDeferredValue,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import {
+  CASE_IDS,
   CASES,
   type CaseId,
+  DIAL_IDS,
   DIALS,
   type DialId,
+  LIGHT_IDS,
   LIGHTS,
   type LightId,
+  STRAP_IDS,
   STRAPS,
   type StrapId,
   type WatchConfig,
@@ -33,30 +45,34 @@ import { ShareLink } from './ShareLink'
 
 const WatchStage = lazy(() => import('./WatchStage'))
 
-const DIAL_OPTIONS: readonly Option<DialId>[] = (
-  Object.keys(DIALS) as DialId[]
-).map((id) => ({
+const DIAL_OPTIONS: readonly Option<DialId>[] = DIAL_IDS.map((id) => ({
   id,
   name: DIALS[id].name,
   swatch: [DIALS[id].base, DIALS[id].print],
 }))
 
-const CASE_OPTIONS: readonly Option<CaseId>[] = (
-  Object.keys(CASES) as CaseId[]
-).map((id) => ({ id, name: CASES[id].name, swatch: [CASES[id].color] }))
+const CASE_OPTIONS: readonly Option<CaseId>[] = CASE_IDS.map((id) => ({
+  id,
+  name: CASES[id].name,
+  swatch: [CASES[id].color],
+}))
 
-const STRAP_OPTIONS: readonly Option<StrapId>[] = (
-  Object.keys(STRAPS) as StrapId[]
-).map((id) => ({ id, name: STRAPS[id].name, swatch: [STRAPS[id].color] }))
+const STRAP_OPTIONS: readonly Option<StrapId>[] = STRAP_IDS.map((id) => ({
+  id,
+  name: STRAPS[id].name,
+  swatch: [STRAPS[id].color],
+}))
 
 const LIGHT_SWATCH: Record<LightId, readonly [string, string]> = {
   studio: ['#f4f1ea', '#8c8f96'],
   sunset: ['#ffb27a', '#b3203a'],
   night: ['#0d1420', '#9dffbf'],
 }
-const LIGHT_OPTIONS: readonly Option<LightId>[] = (
-  Object.keys(LIGHTS) as LightId[]
-).map((id) => ({ id, name: LIGHTS[id].name, swatch: LIGHT_SWATCH[id] }))
+const LIGHT_OPTIONS: readonly Option<LightId>[] = LIGHT_IDS.map((id) => ({
+  id,
+  name: LIGHTS[id].name,
+  swatch: LIGHT_SWATCH[id],
+}))
 
 const VIEW_OPTIONS: readonly Option<WatchView>[] = [
   { id: 'front', name: '앞면' },
@@ -81,6 +97,10 @@ export function Colors() {
   const maxDpr = useMaxDpr()
   const [stage, setStage] = useState<'loading' | 'ready' | 'error'>('loading')
   const summary = describeConfig(config)
+  // 견본(라디오)은 바로 바뀌고, 설명 문구는 한 박자 뒤 낮은 우선순위로 바뀝니다.
+  // useDeferredValue가 만든 갱신은 <ViewTransition>이 교차 페이드로 바꿔 줍니다.
+  const shownSummary = useDeferredValue(summary)
+  const lightHint = useDeferredValue(LIGHTS[config.light].description)
   const viewName = VIEW_OPTIONS.find((option) => option.id === view)?.name
 
   const set =
@@ -186,10 +206,14 @@ export function Colors() {
           onReset={() => pressPusher({ pusher: 'reset', paused })}
           message={chronoMessage}
         />
-        <p className={styles.summary} role="status">
-          {summary}
-        </p>
-        <p className={styles.hint}>{LIGHTS[config.light].description}</p>
+        <ViewTransition>
+          <p className={styles.summary} role="status">
+            {shownSummary}
+          </p>
+        </ViewTransition>
+        <ViewTransition>
+          <p className={styles.hint}>{lightHint}</p>
+        </ViewTransition>
         <ShareLink url={shareUrl(window.location, config, view)} />
       </div>
     </section>

@@ -55,20 +55,18 @@ export function Details() {
     const onUp = (event: PointerEvent) => {
       if (event.pointerType === 'touch') onLeave()
     }
-    canvas.addEventListener('pointermove', onMove, { passive: true })
-    canvas.addEventListener('pointerdown', onMove, { passive: true })
-    canvas.addEventListener('pointerleave', onLeave)
-    canvas.addEventListener('pointercancel', onLeave)
-    canvas.addEventListener('pointerup', onUp)
+    const listeners = new AbortController()
+    const { signal } = listeners
+    canvas.addEventListener('pointermove', onMove, { passive: true, signal })
+    canvas.addEventListener('pointerdown', onMove, { passive: true, signal })
+    canvas.addEventListener('pointerleave', onLeave, { signal })
+    canvas.addEventListener('pointercancel', onLeave, { signal })
+    canvas.addEventListener('pointerup', onUp, { signal })
 
     return () => {
       stopStage()
       stopFrames()
-      canvas.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerdown', onMove)
-      canvas.removeEventListener('pointerleave', onLeave)
-      canvas.removeEventListener('pointercancel', onLeave)
-      canvas.removeEventListener('pointerup', onUp)
+      listeners.abort()
       sceneRef.current = null
     }
   }, [])
@@ -90,8 +88,8 @@ export function Details() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(Number((entry.target as HTMLElement).dataset.step))
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            setActive(Number(entry.target.dataset.step))
           }
         }
       },

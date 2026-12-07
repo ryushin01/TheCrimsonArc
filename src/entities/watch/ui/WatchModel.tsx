@@ -1,5 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { type ReactNode, useEffect, useMemo, useRef } from 'react'
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+} from 'react'
 import type { BufferGeometry, Group } from 'three'
 import { useFontsReady } from '@/shared/lib/fonts'
 import { stepDelta } from '@/shared/lib/math'
@@ -171,20 +177,12 @@ export function WatchModel({
   const resetPusher = useRef<Group>(null)
   /** 지난 프레임에서 색 전환이 끝나 있었는지 (필요할 때만 그리는 장면에서 쉬었다 다시 그린 첫 프레임 가리기) */
   const settledRef = useRef(true)
-  const explodeRef = useRef(explode)
-  useEffect(() => {
-    explodeRef.current = explode
-  }, [explode])
-
-  // onReady가 렌더마다 새 함수여도 재질·질감을 버렸다 다시 만들지 않도록 ref로 붙잡습니다.
-  const onReadyRef = useRef(onReady)
-  useEffect(() => {
-    onReadyRef.current = onReady
-  })
+  // onReady가 렌더마다 새 함수여도 재질·질감을 버렸다 다시 만들지 않도록 이펙트 이벤트로 부릅니다.
+  const notifyReady = useEffectEvent(() => onReady?.())
 
   useEffect(() => {
     if (!textures || !materials) return
-    onReadyRef.current?.()
+    notifyReady()
     return () => {
       disposeWatchMaterials(materials)
       disposeWatchTextures(textures)
@@ -234,7 +232,7 @@ export function WatchModel({
       resetPusher.current.position.x = PUSHER_X - resetDepth
     if (startDepth || resetDepth) state.invalidate()
     for (const [part, group] of parts.current) {
-      const offset = explodeOffset(part, explodeRef.current)
+      const offset = explodeOffset(part, explode)
       group.position.set(offset.x, offset.y, offset.z)
     }
   })

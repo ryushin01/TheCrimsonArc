@@ -44,8 +44,11 @@ export function useHistoryShortcuts(store: StudioStore): void {
         store.redo()
       }
     }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    const listeners = new AbortController()
+    document.addEventListener('keydown', onKeyDown, {
+      signal: listeners.signal,
+    })
+    return () => listeners.abort()
   }, [store])
 }
 
@@ -57,7 +60,10 @@ export function useLeaveGuard(): void {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault()
     }
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+    const listeners = new AbortController()
+    window.addEventListener('beforeunload', onBeforeUnload, {
+      signal: listeners.signal,
+    })
+    return () => listeners.abort()
   }, [dirty])
 }
