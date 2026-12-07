@@ -1,12 +1,17 @@
+// 3D 시계를 비추는 조명 세 가지(스튜디오·노을·밤)를 그립니다. 금속은 '주변을 비춰야' 광택이 나므로, 직접 빛(directionalLight)과 환경 반사(Environment)를 함께 둡니다.
+
 import { Environment, Lightformer } from '@react-three/drei'
 import type { LightId } from '../model/config'
 
 export interface WatchLightingProps {
+  // 어떤 조명인지: 'studio' | 'sunset' | 'night'
   light: LightId
 }
 
+// 금속이 비칠 환경을 라이트포머(빛을 내는 평면·고리)로 직접 만듭니다. (외부 HDR 파일을 받지 않음)
 /** 금속이 비칠 환경을 라이트포머로 직접 만듭니다. (외부 HDR 파일을 받지 않음) */
 export function WatchLighting({ light }: WatchLightingProps) {
+  // 밤: 거의 어두운 주변광과 푸른 달빛, 은은한 푸른 반사만 둡니다. 야광이 돋보이게 합니다.
   if (light === 'night') {
     return (
       <>
@@ -16,6 +21,7 @@ export function WatchLighting({ light }: WatchLightingProps) {
           intensity={0.12}
           color="#7d8fd6"
         />
+        {/* key가 조명마다 달라, 조명이 바뀌면 환경 반사 이미지를 새로 구워 냅니다. frames={1}은 한 번만 굽고 멈추라는 뜻(매 프레임 다시 굽지 않음)입니다. */}
         <Environment
           key="night"
           resolution={128}
@@ -40,6 +46,7 @@ export function WatchLighting({ light }: WatchLightingProps) {
       </>
     )
   }
+  // 노을: 따뜻한 주황 빛과 반대편의 붉은 보조광으로 석양 느낌을 냅니다.
   if (light === 'sunset') {
     return (
       <>
@@ -82,6 +89,7 @@ export function WatchLighting({ light }: WatchLightingProps) {
       </>
     )
   }
+  // 스튜디오(기본): 흰 주광 하나와 사방에 놓은 흰 라이트포머로 금속 모서리가 또렷하게 빛나게 합니다. 그림자는 이 조명에서만 켭니다.
   return (
     <>
       <ambientLight intensity={0.25} />

@@ -1,3 +1,11 @@
+// 3D 시계의 부품 모양(지오메트리)을 코드로 만드는 파일입니다. 3D 모델 파일(.glb) 없이 수학으로 모양을 만들어 용량이 작고 오프라인에서도 같습니다.
+// three.js 기초: 지오메트리는 '꼭짓점과 면의 모양', 재질(material)은 '색·질감', 메시(mesh)는 둘을 합친 보이는 물체입니다.
+// - ExtrudeGeometry: 2D 외곽선(Shape)을 두께만큼 쭉 뽑아 올린 입체(러그·톱니바퀴·브리지)
+// - LatheGeometry: 단면 곡선을 축 둘레로 돌린 회전체(베젤·크라운·크리스털). 선반으로 깎는 것과 같습니다.
+// - 단위는 mm, 다이얼 면이 +Z를 봅니다(모델 묶음에서 0.05배로 줄여 씁니다).
+// - 레퍼런스: 41mm 비드블라스트 파일럿 워치(각진 러그, 3시 양파 크라운, 크라운 가드 없음).
+// 공유 지오메트리는 getWatchGeometries()가 한 번만 만들어 모든 장면이 나눠 씁니다(WatchModel.tsx).
+
 import type { BufferGeometry } from 'three'
 import {
   CatmullRomCurve3,
@@ -14,16 +22,12 @@ import {
   Vector3,
 } from 'three'
 
-/*
- * 단위는 mm, 다이얼 면이 +Z를 봅니다. (모델 묶음에서 0.05배로 줄여 씁니다)
- * 레퍼런스: 41mm 비드블라스트 파일럿 워치 (각진 러그, 3시 양파 크라운, 크라운 가드 없음)
- */
-
+// 케이스·다이얼·베젤·크리스털의 높이(z)와 반지름 상수(mm). 부품이 서로 맞물리도록 한곳에 둡니다.
 export const CASE_TOP = 2.5
 export const CASE_BOTTOM = -7.3
 export const DIAL_Z = 3.3
 export const DIAL_RADIUS = 16.6
-/** 6시 크로노그래프 30분 적산계의 가운데(y)와 반지름 (mm) */
+// 6시 크로노그래프 30분 적산계의 가운데(y)와 반지름(mm)
 export const SUBDIAL_Y = -6.9
 export const SUBDIAL_RADIUS = 3.4
 export const BEZEL_INNER = 16.8
@@ -31,11 +35,13 @@ export const CRYSTAL_TOP = 6.6
 
 /** 위에서 본 케이스 외곽선: 둥근 몸통, 네 러그, 좌우 대칭의 평평한 옆면 */
 export function caseOutline(): Shape {
+  // 피타고라스: 반지름 21인 원과 x=10.4 직선이 만나는 지점의 y
   const top = Math.sqrt(21 * 21 - 10.4 * 10.4)
   const shape = new Shape()
   shape.moveTo(15.8, 25)
   shape.lineTo(10.4, 25)
   shape.lineTo(10.4, top)
+  // absarc(중심x, 중심y, 반지름, 시작각, 끝각, 시계 방향 여부): 원호를 외곽선에 이어 붙입니다.
   shape.absarc(0, 0, 21, Math.atan2(top, 10.4), Math.atan2(top, -10.4), false)
   shape.lineTo(-10.4, 25)
   shape.lineTo(-15.8, 25)
@@ -55,6 +61,7 @@ export function caseOutline(): Shape {
   return shape
 }
 
+// 케이스: 외곽선을 위아래로 뽑고 모서리를 둥글게(bevel) 깎습니다.
 export function createCaseGeometry(): BufferGeometry {
   const bevel = 1.1
   const depth = CASE_TOP - CASE_BOTTOM - bevel * 2
@@ -68,7 +75,7 @@ export function createCaseGeometry(): BufferGeometry {
     curveSegments: 64,
   })
   geometry.translate(0, 0, CASE_BOTTOM + bevel)
-  // 러그 윗면을 끝으로 갈수록 낮춰 손목을 따라 내려가는 모양으로 만듭니다.
+  // 러그 윗면을 끝으로 갈수록 낮춰(2차 곡선) 손목을 따라 내려가는 모양으로 만듭니다.
   const position = geometry.attributes.position
   for (let i = 0; i < position.count; i += 1) {
     const y = Math.abs(position.getY(i))
@@ -78,11 +85,12 @@ export function createCaseGeometry(): BufferGeometry {
     const height = (z - CASE_BOTTOM) / (CASE_TOP - CASE_BOTTOM)
     position.setZ(i, z - t * t * 3.4 * height)
   }
+  // 꼭짓점을 옮겼으니 면의 방향(법선)을 다시 계산해야 빛을 제대로 받습니다.
   geometry.computeVertexNormals()
   return geometry
 }
 
-/** (r, z) 단면을 Z축으로 돌린 회전체 */
+/** (r, z) 단면을 Z축으로 돌린 회전체. LatheGeometry는 Y축 둘레로 돌리므로 rotateX로 눕혀 Z축 둘레로 맞춥니다. */
 function lathe(
   points: ReadonlyArray<readonly [number, number]>,
   segments: number,
@@ -110,7 +118,7 @@ export function createBezelGeometry(): BufferGeometry {
     ],
     480,
   )
-  // 바깥 띠(반지름 21.6 근처) 꼭짓점만 120홈으로 들쑥날쑥하게 밀어 널링을 만듭니다.
+  // 바깥 띠(반지름 21.6 근처) 꼭짓점만 120홈으로 들쑥날쑥하게 밀어 널링(손에 걸리는 톱니 무늬)을 만듭니다.
   const position = geometry.attributes.position
   for (let i = 0; i < position.count; i += 1) {
     const x = position.getX(i)
@@ -126,7 +134,7 @@ export function createBezelGeometry(): BufferGeometry {
   return geometry
 }
 
-/** 베젤 인서트(인쇄 면). 평면 UV라 정사각 텍스처가 그대로 맞습니다. */
+/** 베젤 인서트(인쇄 면). 평면 UV라 정사각 텍스처가 그대로 맞습니다(UV: 그림을 면에 입히는 좌표). */
 export function createBezelInsertGeometry(): RingGeometry {
   return new RingGeometry(17.25, 20.25, 240, 1)
 }
@@ -198,7 +206,7 @@ export function createCrownGeometry(): BufferGeometry {
   return geometry
 }
 
-/** 크로노그래프 푸셔: 케이스 옆면에서 +x로 뻗는 짧은 원통 (2시·4시) */
+/** 크로노그래프 푸셔: 케이스 옆면에서 +x로 뻗는 짧은 원통(2시·4시) */
 export function createPusherGeometry(): BufferGeometry {
   const profile = [
     [0.01, 0],
@@ -222,14 +230,14 @@ export function createCrownTubeGeometry(): BufferGeometry {
   return geometry
 }
 
-/** 나사식 케이스백 (그룹 0 옆면, 1 윗면, 2 각인 면) */
+/** 나사식 케이스백(그룹 0 옆면, 1 윗면, 2 각인 면) */
 export function createCasebackGeometry(): BufferGeometry {
   const geometry = new CylinderGeometry(17.6, 18.2, 1.6, 128, 1)
   geometry.rotateX(Math.PI / 2)
   return geometry
 }
 
-/** 소드 핸즈: 중심 원과 끝이 뾰족한 칼날 */
+/** 소드 핸즈: 중심 원과 끝이 뾰족한 칼날. 가운데 구멍(hole)에 축이 꽂힙니다. */
 export function swordShape(length: number, width: number, tail = 2.6): Shape {
   const half = width / 2
   const shape = new Shape()
@@ -247,7 +255,7 @@ export function swordShape(length: number, width: number, tail = 2.6): Shape {
   return shape
 }
 
-/** 야광이 채워지는 칼날 안쪽 */
+/** 야광이 채워지는 칼날 안쪽(칼날보다 0.32mm 안쪽으로 줄인 모양) */
 export function lumeShape(length: number, width: number): Shape {
   const half = width / 2 - 0.32
   const shape = new Shape()
@@ -285,7 +293,7 @@ export function createHandLumeGeometry(
   return geometry
 }
 
-/** 가는 초침 (끝이 크림슨, 꼬리에 균형추) */
+/** 가는 초침(끝이 크림슨, 꼬리에 균형추) */
 export function createSecondsGeometry(length = 15.6): BufferGeometry {
   const shape = new Shape()
   shape.moveTo(-0.16, -4.2)
@@ -308,9 +316,10 @@ export function createPinionGeometry(): BufferGeometry {
   return geometry
 }
 
-/** 톱니바퀴 외곽선 (사다리꼴 톱니, 가운데 구멍과 살 4개) */
+/** 톱니바퀴 외곽선(사다리꼴 톱니, 가운데 구멍과 살 4개) */
 export function gearShape(teeth: number, outer: number, inner: number): Shape {
   const shape = new Shape()
+  // 톱니 하나가 차지하는 각도
   const step = (Math.PI * 2) / teeth
   for (let i = 0; i < teeth; i += 1) {
     const a = i * step
@@ -328,7 +337,7 @@ export function gearShape(teeth: number, outer: number, inner: number): Shape {
     })
   }
   shape.closePath()
-  // 살 사이의 빈 공간 네 개
+  // 살 사이의 빈 공간 네 개(홀). 바퀴 가운데의 허브와 바깥 테 사이를 부채꼴로 비웁니다.
   const rimInner = inner * 0.78
   const hub = Math.max(0.6, inner * 0.22)
   for (let k = 0; k < 4; k += 1) {
@@ -362,7 +371,7 @@ export function createGearGeometry(
   return geometry
 }
 
-/** 크림슨으로 양극 산화한 호 모양 브리지 (이름의 유래가 되는 부품) */
+/** 크림슨으로 양극 산화한 호 모양 브리지(이름의 유래가 되는 부품) */
 export function createArcBridgeGeometry(): BufferGeometry {
   const shape = new Shape()
   const outer = 11.6
@@ -439,11 +448,12 @@ export function createPlateGeometry(): BufferGeometry {
   return geometry
 }
 
-/** 밸런스 휠과 헤어스프링 */
+/** 밸런스 휠(테두리)과 헤어스프링(나선) */
 export function createBalanceRimGeometry(): BufferGeometry {
   return new TorusGeometry(3.3, 0.28, 12, 96)
 }
 
+// 나선 곡선의 점들을 CatmullRomCurve3(점을 부드럽게 잇는 곡선)로 이은 뒤 TubeGeometry로 가는 관을 만듭니다.
 export function createHairspringGeometry(): BufferGeometry {
   const points: Vector3[] = []
   const turns = 6
@@ -484,13 +494,13 @@ export function createScrewGeometry(): BufferGeometry {
   return geometry
 }
 
-/* ---------- 줄 ---------- */
+// ---------- 줄(스트랩) ----------
 
 export const STRAP_RADIUS = 27
 export const STRAP_START_Y = 24.6
 export const STRAP_Z = -3.2
 
-/** 러그에서 손목을 감듯 둥글게 내려가는 경로 위의 점과 기울기 */
+/** 러그에서 손목을 감듯 둥글게 내려가는 경로 위의 점과 기울기(원호 위의 점: sin·cos) */
 export function strapPoint(distance: number): {
   y: number
   z: number
@@ -520,7 +530,7 @@ function roundedRect(width: number, height: number, radius: number): Shape {
   return shape
 }
 
-/** 브레이슬릿 링크 하나 (가로 width, 세로 length, 두께 thickness) */
+/** 브레이슬릿 링크 하나(가로 width, 세로 length, 두께 thickness) */
 export function createLinkGeometry(
   width: number,
   length: number,
@@ -542,7 +552,7 @@ export function createLinkGeometry(
   return geometry
 }
 
-/** 가죽 스트랩의 리벳 머리: 납작한 돔 (+z가 위) */
+/** 가죽 스트랩의 리벳 머리: 납작한 돔(+z가 위) */
 export function createRivetGeometry(): BufferGeometry {
   const profile = [
     [0.01, 0.55],
@@ -561,7 +571,7 @@ export function createRivetGeometry(): BufferGeometry {
 /** 가죽 스트랩 두께(mm). 리벳을 윗면에 얹을 때도 씁니다. */
 export const STRAP_THICKNESS = 3.3
 
-/** 가죽 스트랩: 둥근 경로를 따라 뽑아 낸 판 (위쪽 하나, 아래는 뒤집어 씀) */
+/** 가죽 스트랩: 둥근 경로를 따라 뽑아 낸 판(위쪽 하나, 아래는 뒤집어 씀) */
 export function createStrapGeometry(
   length = 34,
   width = 20,
@@ -575,7 +585,7 @@ export function createStrapGeometry(
   }
   const path = new CatmullRomCurve3(points)
   // y-z 평면의 경로에서 three.js가 고르는 단면의 x축(법선)은 손목 너비 방향(x)이므로,
-  // 단면의 x에 너비를, y에 두께를 둡니다. (반대로 두면 좁고 높은 띠가 됩니다)
+  // 단면의 x에 너비를, y에 두께를 둡니다(반대로 두면 좁고 높은 띠가 됩니다).
   const section = roundedRect(width, thickness, thickness * 0.45)
   const geometry = new ExtrudeGeometry(section, {
     steps: 48,

@@ -1,3 +1,7 @@
+// 3D 시계 표면의 인쇄·각인 그림(텍스처)을 Canvas 2D로 그려 만드는 파일입니다. 그림 파일 없이 코드로 그려 용량이 작고 오프라인에서도 같습니다.
+// three.js 기초: 텍스처는 재질에 입히는 그림입니다. CanvasTexture는 캔버스에 그린 그림을 그대로 텍스처로 씁니다.
+// 서버·테스트 환경처럼 document가 없으면 null을 돌려주고, 재질은 null을 '그림 없음'으로 다룹니다.
+
 import {
   CanvasTexture,
   RepeatWrapping,
@@ -12,10 +16,13 @@ import { DIAL_RADIUS, SUBDIAL_RADIUS, SUBDIAL_Y } from './geometry'
  * 다이얼·베젤의 인쇄 층은 흰색으로 그리고, 재질 색으로 물들여 텍스처를 다시 그리지 않고 색을 바꿉니다.
  */
 
+// 인쇄 글꼴: 느슨한 대체 글꼴(Arial Narrow)까지 적어 글꼴 로딩이 늦어도 깨지지 않게 합니다.
 export const DISPLAY_FONT = '"Electrolize", "Arial Narrow", sans-serif'
 
+// 그리는 함수의 모양: 캔버스 컨텍스트와 한 변 크기를 받습니다.
 type Draw = (context: CanvasRenderingContext2D, size: number) => void
 
+// 캔버스를 만들어 draw로 그리고 CanvasTexture로 감쌉니다. color가 true면 sRGB로 해석하고(색 그림), false면 값 그대로 읽습니다(높낮이·거칠기 지도).
 function paint(
   size: number,
   draw: Draw,
@@ -30,6 +37,7 @@ function paint(
   draw(context, size)
   const texture = new CanvasTexture(canvas)
   if (color) texture.colorSpace = SRGBColorSpace
+  // anisotropy 8: 비스듬히 볼 때도 텍스처가 흐려지지 않게 하는 필터 강도
   texture.anisotropy = 8
   return texture
 }
@@ -294,6 +302,7 @@ export function createBezelLumeTexture(): Texture | null {
 }
 
 /** 비드블라스트 표면처럼 고운 잡음을 깝니다. */
+// 고정 씨앗(seed)과 선형 합동 난수식으로 만들어 매번 같은 결과가 나옵니다. Math.random을 쓰지 않아 화면 비교 테스트가 흔들리지 않습니다.
 function grain(
   context: CanvasRenderingContext2D,
   size: number,
@@ -428,6 +437,7 @@ export function createMatteTexture(): Texture | null {
   )
 }
 
+// 시계 한 개에 필요한 텍스처 모음(재질이 부품별로 하나씩 받아 씁니다)
 export interface WatchTextures {
   dialPrint: Texture | null
   dialAccent: Texture | null
@@ -443,6 +453,7 @@ export interface WatchTextures {
   matte: Texture | null
 }
 
+// 모든 텍스처를 한 번에 만듭니다. day는 날짜 원판에 찍을 오늘의 일(1~31)입니다.
 export function createWatchTextures(day = new Date().getDate()): WatchTextures {
   return {
     dialPrint: createDialPrintTexture(),
@@ -460,6 +471,7 @@ export function createWatchTextures(day = new Date().getDate()): WatchTextures {
   }
 }
 
+// 텍스처가 쥔 GPU 메모리를 반환합니다. 구성기를 닫을 때 호출합니다.
 export function disposeWatchTextures(textures: WatchTextures): void {
   for (const texture of Object.values(textures)) texture?.dispose()
 }

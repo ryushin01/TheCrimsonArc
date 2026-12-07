@@ -1,11 +1,16 @@
+// 사이트 아이콘 모음입니다. 아이콘 글꼴이나 외부 아이콘 라이브러리 대신 SVG 경로를 코드에 직접 두어,
+// 쓰는 아이콘만 번들에 들어가고 네트워크 요청 없이(오프라인) 그려집니다. 모두 24×24 격자 기준입니다.
+
 import type { ReactNode } from 'react'
 
+// 아이콘 하나의 정의: 그릴 SVG 조각과 채우기 여부
 interface IconDefinition {
   body: ReactNode
-  /** 면으로 채우는 아이콘 */
+  /** 면으로 채우는 아이콘(기본은 선으로 그림) */
   fill?: boolean
 }
 
+// 아이콘 이름 → SVG 조각. 아래 `satisfies`로 모양은 검사하면서도 키 이름은 글자 그대로 남겨 IconName 타입을 만듭니다.
 const ICONS = {
   'arrow-right': { body: <path d="M4 12h15M13 6l6 6-6 6" /> },
   'arrow-up-right': { body: <path d="M7 17 17 7M8 7h9v9" /> },
@@ -164,10 +169,14 @@ const ICONS = {
       </>
     ),
   },
+  // satisfies: '이 객체가 이 타입에 맞는지 검사만 하고, 타입은 좁은 그대로 두라'는 TypeScript 4.9 문법입니다.
+  // (`: Record<string, …>`로 적으면 키가 string으로 넓어져 'pen' 같은 이름 목록을 잃습니다.)
 } satisfies Record<string, IconDefinition>
 
+// keyof typeof ICONS: ICONS 객체의 키들('arrow-right' | 'pen' | …)을 타입으로 꺼냅니다. 없는 이름을 쓰면 타입 오류가 납니다.
 export type IconName = keyof typeof ICONS
 
+// Storybook에서 모든 아이콘을 보여 줄 때 쓰는 이름 목록. Object.keys는 string[]을 돌려줘 IconName[]로 알려 줍니다.
 export const ICON_NAMES = Object.keys(ICONS) as IconName[]
 
 export interface IconProps {
@@ -178,6 +187,7 @@ export interface IconProps {
 
 /** 꾸밈용 아이콘. 항상 보조기기에서 숨기므로 버튼에는 글자나 aria-label을 함께 쓰세요. */
 export function Icon({ name, size = 20, className }: IconProps) {
+  // `: IconDefinition`으로 받아야 fill이 없는 아이콘에서도 icon.fill을 읽을 수 있습니다.
   const icon: IconDefinition = ICONS[name]
   return (
     <svg
@@ -185,8 +195,10 @@ export function Icon({ name, size = 20, className }: IconProps) {
       width={size}
       height={size}
       aria-hidden="true"
+      // aria-hidden: 화면 낭독기가 그림을 읽지 않게 합니다.
       focusable="false"
       className={className}
+      // currentColor: 부모의 글자색을 그대로 써서, 버튼 색이 바뀌면 아이콘 색도 함께 바뀝니다.
       fill={icon.fill ? 'currentColor' : 'none'}
       stroke={icon.fill ? 'none' : 'currentColor'}
       strokeWidth={1.8}

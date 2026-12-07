@@ -1,3 +1,7 @@
+// 3D 시계의 재질(색·광택·질감)을 만드는 파일입니다. 지오메트리가 '모양'이라면 재질은 '겉모습'입니다.
+// three.js 재질 종류: MeshPhysicalMaterial(금속 광택·코팅까지 흉내 내는 가장 사실적인 재질), MeshStandardMaterial(보통 재질), MeshBasicMaterial(조명을 받지 않고 색 그대로 그리는 재질).
+// 구성기에서 색을 바꾸면 재질을 새로 만들지 않고 stepMaterials가 목표색으로 조금씩 다가가게 해 부드럽게 바뀝니다.
+
 import {
   Color,
   type Material,
@@ -16,9 +20,11 @@ import {
 import { lerp } from '@/shared/lib/math'
 import type { WatchTextures } from './textures'
 
+// 야광 도료의 낮 색(크림)과 밤에 빛나는 색(초록)
 const LUME_DAY = new Color('#e8e2c6')
 const LUME_GLOW = new Color('#9dffbf')
 
+// 금속 재질 도우미: metalness 1은 완전한 금속, roughness는 거칠기(0이면 거울, 1이면 무광)입니다.
 function metal(
   color: string,
   roughness: number,
@@ -27,6 +33,7 @@ function metal(
   return new MeshPhysicalMaterial({ color, metalness: 1, roughness, ...extra })
 }
 
+// 흰색 인쇄 텍스처에 재질 색을 곱해 물들이는 겹입니다. 다이얼 위에 살짝 떠 있도록 polygonOffset으로 깊이 겹침(z-fighting) 깜빡임을 막습니다.
 /** 흰색 인쇄 텍스처를 재질 색으로 물들이는 겹 */
 function overlay(map: Texture | null, color: string) {
   return new MeshStandardMaterial({
@@ -59,6 +66,7 @@ function ink(map: Texture | null, color: string) {
   })
 }
 
+// 조명별 인쇄 밝기: 스튜디오는 100%, 노을은 90%, 밤은 10%
 /** 조명별 인쇄 밝기 (스튜디오에서 지정한 색 그대로) */
 const INK_BRIGHTNESS: Record<WatchConfig['light'], number> = {
   studio: 1,
@@ -66,6 +74,7 @@ const INK_BRIGHTNESS: Record<WatchConfig['light'], number> = {
   night: 0.1,
 }
 
+// 야광 재질: emissive(스스로 내는 빛)의 세기를 0에서 올리면 어두운 곳에서 빛납니다.
 /** 낮에는 크림색, 밤에는 초록빛으로 빛나는 야광 */
 function lume(map: Texture | null) {
   return new MeshStandardMaterial({
@@ -83,6 +92,7 @@ function lume(map: Texture | null) {
   })
 }
 
+// 시계 한 개의 재질 모음. 부품 이름별로 재질 하나씩입니다.
 export interface WatchMaterials {
   case: MeshPhysicalMaterial
   polished: MeshPhysicalMaterial
@@ -111,6 +121,7 @@ export interface WatchMaterials {
   strap: MeshPhysicalMaterial
 }
 
+// 설정(문자판·케이스·스트랩)에 맞춰 재질을 처음 만듭니다. 텍스처는 textures.ts가 그려 둔 것을 받습니다.
 export function createWatchMaterials(
   textures: WatchTextures,
   config: WatchConfig,
@@ -141,6 +152,7 @@ export function createWatchMaterials(
     dialAccent: ink(textures.dialAccent, dial.ink ?? ARC_COLOR),
     dialArc: ink(textures.dialArc, dial.ink ?? ARC_COLOR),
     dialLume: lume(textures.dialLume),
+    // `??`: dial.ink가 없으면(undefined) 오른쪽 ARC_COLOR를 씁니다.
     // 날짜 원판은 흰 바탕과 ARC_COLOR 숫자를 질감에 그대로 담아 조명 없이 그립니다.
     date: new MeshBasicMaterial({ map: textures.date, toneMapped: false }),
     handFrame: metal('#eceef1', 0.16),
@@ -149,6 +161,7 @@ export function createWatchMaterials(
       color: dial.ink ?? ARC_COLOR,
       toneMapped: false,
     }),
+    // 크리스털(유리): 거의 투명(opacity 0.14)에 clearcoat와 환경 반사만 더해 유리 느낌을 냅니다. depthWrite를 꺼 뒤의 다이얼이 가려지지 않게 합니다.
     crystal: new MeshPhysicalMaterial({
       color: '#ffffff',
       roughness: 0.02,
@@ -159,6 +172,7 @@ export function createWatchMaterials(
       envMapIntensity: 2.4,
       depthWrite: false,
     }),
+    // 케이스백은 텍스처를 bumpMap(높낮이 지도)으로도 써서 새긴 글자가 입체로 보입니다.
     caseback: new MeshPhysicalMaterial({
       map: textures.caseback,
       bumpMap: textures.caseback,
@@ -198,6 +212,7 @@ export function createWatchMaterials(
   }
 }
 
+// 재질이 향할 목표값. 설정이 바뀔 때마다 새로 계산합니다.
 export interface MaterialTargets {
   caseColor: Color
   caseRoughness: number
@@ -214,6 +229,7 @@ export interface MaterialTargets {
   lume: number
 }
 
+// 설정과 조명으로 목표 색·거칠기·야광 세기를 계산합니다. 밤에만 야광을 켭니다(2.6).
 export function targetsFor(config: WatchConfig): MaterialTargets {
   const dial = DIALS[config.dial]
   const caseOption = CASES[config.case]
@@ -234,6 +250,7 @@ export function targetsFor(config: WatchConfig): MaterialTargets {
   }
 }
 
+// 매 프레임 현재 값을 목표로 비율 t만큼 옮깁니다. lerp는 두 값 사이를 t 비율로 섞는 선형 보간입니다.
 /** 목표 색·거칠기·야광으로 t만큼 다가갑니다. (t=1이면 바로 바뀜) */
 export function stepMaterials(
   materials: WatchMaterials,
@@ -276,11 +293,13 @@ export function stepMaterials(
   }
 }
 
+// 두 값이 epsilon 안에서 같은지 보는 도우미
 const near = (a: number, b: number, epsilon: number) =>
   Math.abs(a - b) < epsilon
 const nearColor = (a: Color, b: Color, epsilon: number) =>
   near(a.r, b.r, epsilon) && near(a.g, b.g, epsilon) && near(a.b, b.b, epsilon)
 
+// 모두 목표에 닿았는지 확인합니다. 닿았으면 더 그리지 않아도 되므로 멈춘 구성기가 CPU를 쓰지 않습니다.
 /** 색·거칠기·야광이 목표에 다 닿았는지. 다 닿았으면 더 그리지 않아도 됩니다. (필요할 때만 그리기) */
 export function materialsSettled(
   materials: WatchMaterials,
@@ -305,6 +324,7 @@ export function materialsSettled(
   )
 }
 
+// 재질이 쥐고 있는 GPU 자원을 반환합니다(컴포넌트가 사라질 때 호출).
 export function disposeWatchMaterials(materials: WatchMaterials): void {
   for (const material of Object.values(materials) as Material[])
     material.dispose()
