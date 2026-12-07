@@ -1,3 +1,5 @@
+// ?debug 패널(lil-gui)로 첫 화면의 입자·시퀀스·히어로·렌더 값을 실시간으로 바꾸는 저장소입니다. 엔진들이 매 프레임 직접 읽으므로 React를 다시 그리지 않고, 바뀐 값을 Worker에 보낼 때만 이벤트로 알립니다.
+
 import { useSyncExternalStore } from 'react'
 
 /** lil-gui 디버그 패널로 바꾸는 값. 엔진들이 매 프레임 직접 읽으므로 React를 다시 그리지 않습니다. */
@@ -30,11 +32,13 @@ export interface HomeTuning {
   }
 }
 
+// 좁은 화면(640px 이하)인지: 좁은 화면은 입자 수와 반지름을 줄여 성능을 지킵니다.
 const isNarrow = () =>
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(max-width: 640px)').matches
 
+// 기본값. 화면 폭에 따라 입자 설정이 달라집니다.
 export function defaultTuning(narrow = isNarrow()): HomeTuning {
   return {
     particles: {
@@ -51,6 +55,7 @@ export function defaultTuning(narrow = isNarrow()): HomeTuning {
   }
 }
 
+// 지금 값을 담은 하나뿐인 객체. 엔진이 매 프레임 읽고 패널이 직접 고칩니다.
 export const tuning: HomeTuning = defaultTuning()
 
 type Listener = (tuning: Readonly<HomeTuning>) => void
@@ -69,6 +74,7 @@ export const tuningEvents = {
   },
 }
 
+// 기본값으로 되돌립니다. 객체 자체는 바꾸지 않고 안의 값만 덮어써서, 이미 참조 중인 엔진이 그대로 새 값을 봅니다.
 export function resetTuning(): void {
   const fresh = defaultTuning()
   Object.assign(tuning.particles, fresh.particles)

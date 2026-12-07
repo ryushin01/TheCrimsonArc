@@ -1,3 +1,5 @@
+// 첫 화면 인트로(조디악 다이얼)를 보여 줄지 정하는 규칙입니다. 판단은 순수 함수(shouldShowIntro)로 분리해 환경을 값으로 넣어 테스트합니다.
+
 import { motionStore } from '@/shared/lib/motion'
 import { navigationType } from '@/shared/lib/scroll'
 import { hasSharedConfig } from '../model/config-url'
@@ -31,6 +33,7 @@ export interface IntroEnv {
  * - 구간 링크(#…)나 조합 공유 주소(?dial=… 등)로 온 경우, 새로고침·뒤로 가기, 이번 탭에서 이미 본 경우에도 건너뜁니다.
  *   (보러 온 구간·조합이나 보던 위치로 곧장 가야 하므로)
  */
+// 순서가 우선순위입니다: 동작 줄임/멈춤 → ?intro 강제 → 구간·공유 주소 → 새로고침·뒤로 가기 → 이미 봄.
 export function shouldShowIntro(env: IntroEnv): boolean {
   if (env.reduced || env.paused) return false
   if (env.force === '1') return true
@@ -42,6 +45,7 @@ export function shouldShowIntro(env: IntroEnv): boolean {
   return !env.seen
 }
 
+// sessionStorage는 막힌 환경(비공개 창 등)에서 예외를 던질 수 있어 try로 감쌉니다.
 function readSeen(): boolean {
   try {
     return window.sessionStorage.getItem(INTRO_SEEN_KEY) === 'seen'

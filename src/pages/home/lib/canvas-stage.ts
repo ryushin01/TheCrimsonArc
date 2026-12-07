@@ -1,3 +1,5 @@
+// 첫 화면의 2D 캔버스 무대(시퀀스·입자)가 함께 쓰는 뼈대입니다: 크기 맞춤(DPR 반영)과 '화면에 보일 때만 그리기'를 한곳에 둡니다.
+
 import {
   type CanvasSize,
   createFrameLoop,
@@ -26,6 +28,7 @@ export function mountCanvasStage(
   context: CanvasRenderingContext2D,
   { visibilityTarget, onResize, onFrame }: CanvasStageOptions,
 ): () => void {
+  // 캔버스 크기가 바뀌면 픽셀 수를 CSS 크기 × 기기 배율에 맞춰 다시 정합니다. 배율 상한은 디버그 패널 값을 읽습니다.
   const stopResize = observeCanvasSize(
     canvas,
     (size) => {
@@ -34,8 +37,11 @@ export function mountCanvasStage(
     },
     () => tuning.render.maxDpr,
   )
+  // 디버그 패널에서 배율 상한을 바꾸면 크기가 그대로여도 다시 맞춥니다.
   const stopTuning = tuningEvents.subscribe(() => stopResize.refresh())
+  // requestAnimationFrame 루프를 만듭니다(시작·정지만 지시).
   const loop = createFrameLoop(onFrame)
+  // IntersectionObserver: 요소가 화면에 들어오면 루프를 시작하고 나가면 멈춥니다. 안 보이는 캔버스는 그리지 않아 배터리를 아낍니다.
   const visibility = new IntersectionObserver(([entry]) => {
     if (entry?.isIntersecting) loop.start()
     else loop.stop()
