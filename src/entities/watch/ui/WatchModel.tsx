@@ -1,3 +1,6 @@
+// 3D 시계 한 개를 React Three Fiber(R3F) 요소로 조립하는 컴포넌트입니다. R3F는 three.js 객체를 JSX(<mesh>, <group>)로 선언하는 라이브러리입니다.
+// 구성: ① 지오메트리(모양, 한 번만 만들어 공유) ② 텍스처·재질(설정이 바뀌면 색만 부드럽게 전환) ③ 부품 묶음(Part)을 분해 거리에 따라 움직임 ④ 매 프레임 시·분·초침·푸셔 회전
+
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   type ReactNode,
@@ -28,11 +31,14 @@ import {
   disposeWatchTextures,
 } from '../lib/textures'
 
+// 모델은 mm 단위라 0.05배로 줄여 장면에 놓습니다. (지름 41mm → 약 2)
 /** 모델은 mm 단위라 0.05배로 줄여 장면에 놓습니다. (지름 41mm → 약 2) */
 export const WATCH_SCALE = 0.05
 
+// 지오메트리 캐시: 모듈 변수라 모든 장면(구성기·인트로·분해)이 같은 모양을 나눠 씁니다.
 let geometryCache: ReturnType<typeof buildGeometries> | null = null
 
+// 부품 이름별로 지오메트리를 만듭니다. 숫자는 mm 치수입니다(예: createHandGeometry(길이, 너비)).
 function buildGeometries() {
   return {
     case: shapes.createCaseGeometry(),
@@ -72,11 +78,13 @@ function buildGeometries() {
 }
 
 /** 형상은 바뀌지 않으므로 처음 한 번만 만들어 여러 장면이 함께 씁니다. */
+// 처음 부를 때만 만듭니다. `??=`는 값이 비어 있을 때만 대입합니다.
 export function getWatchGeometries() {
   geometryCache ??= buildGeometries()
   return geometryCache
 }
 
+// 컴포넌트가 받는 값들. 모두 선택이라 구성기·미리보기·스토리가 필요한 것만 줍니다.
 export interface WatchModelProps {
   config: WatchConfig
   /** 0이면 조립, 1이면 완전히 분해 */
@@ -107,6 +115,7 @@ const PUSHER_Y = 9.2
 const PRESS_S = 0.18
 const PRESS_DEPTH = 0.7
 
+// 누른 지 t초 뒤 푸셔가 들어간 깊이: 사인 곡선 한 번(0→최대→0)으로 눌렸다 돌아옵니다.
 /** 누른 지 t초 뒤 푸셔가 들어간 깊이 */
 function pressDepth(pressedAt: number, now: number): number {
   if (!pressedAt) return 0
@@ -116,6 +125,7 @@ function pressDepth(pressedAt: number, now: number): number {
     : 0
 }
 
+// 분해 도면의 부품 한 묶음. 등록 함수로 그룹을 부모에게 알려, 프레임마다 분해 위치를 직접 옮길 수 있게 합니다(React 상태 갱신 없이).
 function Part({
   part,
   explode,
@@ -138,6 +148,7 @@ function Part({
   )
 }
 
+// 가상의 기계식 파일럿 워치 The Crimson Arc.
 /**
  * 가상의 기계식 파일럿 워치 The Crimson Arc.
  * 41mm 비드블라스트 케이스, 3시 양파 크라운과 2·4시 푸셔, 첫 15분이 크림슨인 회전 베젤,
@@ -152,15 +163,18 @@ export function WatchModel({
   chrono,
   pushers,
 }: WatchModelProps) {
+  // Electrolize 글꼴이 준비돼야 텍스처를 그립니다(글꼴이 늦으면 인쇄가 다른 글꼴로 박히기 때문).
   const fontsReady = useFontsReady([
     '600 32px "Electrolize"',
     '700 32px "Electrolize"',
   ])
   const geometries = getWatchGeometries()
+  // useMemo: 글꼴이 준비되면 텍스처를 한 번만 만듭니다.
   const textures = useMemo(
     () => (fontsReady ? createWatchTextures() : null),
     [fontsReady],
   )
+  // 재질도 처음 한 번만 만들고, 이후 색은 stepMaterials가 목표색으로 옮깁니다.
   const materials = useMemo<WatchMaterials | null>(
     () => (textures ? createWatchMaterials(textures, config) : null),
     // 색은 아래에서 lerp로 바꾸므로 처음 구성만 씁니다.
@@ -168,6 +182,7 @@ export function WatchModel({
     [textures],
   )
   const targets = useMemo(() => targetsFor(config), [config])
+  // 부품 묶음 그룹 모음(분해 위치 갱신용)과 움직이는 바늘·푸셔 그룹의 ref
   const parts = useRef(new Map<WatchPart, Group>())
   const hour = useRef<Group>(null)
   const minute = useRef<Group>(null)
@@ -180,6 +195,7 @@ export function WatchModel({
   // onReady가 렌더마다 새 함수여도 재질·질감을 버렸다 다시 만들지 않도록 이펙트 이벤트로 부릅니다.
   const notifyReady = useEffectEvent(() => onReady?.())
 
+  // 준비되면 알리고, 사라질 때 GPU 자원(재질·텍스처)을 반환합니다.
   useEffect(() => {
     if (!textures || !materials) return
     notifyReady()
@@ -189,6 +205,7 @@ export function WatchModel({
     }
   }, [textures, materials])
 
+  // 부드러운 전환을 끈 경우(smooth=false) 목표색으로 바로 바꿉니다.
   useEffect(() => {
     if (materials && !smooth) stepMaterials(materials, targets, 1)
   }, [materials, targets, smooth])
@@ -199,6 +216,7 @@ export function WatchModel({
     invalidate()
   }, [invalidate, materials, targets, time, chrono, pushers])
 
+  // 매 프레임: ① 색 전환 ② 바늘 각도 ③ 푸셔 누름 ④ 분해 위치 갱신
   useFrame((state, delta) => {
     if (!materials) return
     if (smooth) {
@@ -237,9 +255,11 @@ export function WatchModel({
     }
   })
 
+  // 재질이 준비되기 전에는 아무것도 그리지 않습니다.
   if (!materials) return null
   const m = materials
   const g = geometries
+  // Part가 그룹을 등록·해제하는 함수
   const register = (part: WatchPart, group: Group | null) => {
     if (group) parts.current.set(part, group)
     else parts.current.delete(part)
@@ -248,6 +268,7 @@ export function WatchModel({
   const dateX = Math.sin(DATE_WINDOW.angle) * DATE_WINDOW.radius
   const dateY = Math.cos(DATE_WINDOW.angle) * DATE_WINDOW.radius
 
+  // 메시 한 개를 만드는 도우미: 그림자를 드리우고 받도록 기본 설정합니다.
   const mesh = (
     geometry: BufferGeometry,
     material: WatchMaterials[keyof WatchMaterials],
@@ -266,10 +287,12 @@ export function WatchModel({
 
   return (
     <group scale={WATCH_SCALE}>
+      {/* 케이스 본체 */}
       <Part part="case" explode={explode} register={register}>
         {mesh(g.case, m.case)}
       </Part>
 
+      {/* 크라운(용두)과 푸셔 */}
       <Part part="crown" explode={explode} register={register}>
         {mesh(g.crownTube, m.polished, { position: [21.5, 0, -2.6] })}
         {mesh(g.crown, m.case, { position: [22.4, 0, -2.6] })}
@@ -282,6 +305,7 @@ export function WatchModel({
         </group>
       </Part>
 
+      {/* 회전 베젤과 인서트·눈금 */}
       <Part part="bezel" explode={explode} register={register}>
         {mesh(g.bezel, m.case)}
         <mesh
@@ -306,14 +330,17 @@ export function WatchModel({
         />
       </Part>
 
+      {/* 크리스털(유리) */}
       <Part part="crystal" explode={explode} register={register}>
         <mesh geometry={g.crystal} material={m.crystal} renderOrder={10} />
       </Part>
 
+      {/* 문자판 가장자리 챕터 링 */}
       <Part part="chapter" explode={explode} register={register}>
         {mesh(g.chapter, m.polished)}
       </Part>
 
+      {/* 문자판: 바탕·인쇄·야광·날짜 원판 */}
       <Part part="dial" explode={explode} register={register}>
         <mesh
           geometry={g.dial}
@@ -349,6 +376,7 @@ export function WatchModel({
         />
       </Part>
 
+      {/* 바늘: 시침·분침·초침·적산계 바늘. 각 그룹을 ref로 잡아 프레임마다 돌립니다. */}
       <Part part="hands" explode={explode} register={register}>
         <group ref={hour} position={[0, 0, shapes.DIAL_Z + 0.3]}>
           {mesh(g.hour, m.handFrame)}
@@ -376,6 +404,7 @@ export function WatchModel({
         {mesh(g.pinion, m.polished, { position: [0, 0, shapes.DIAL_Z + 1.1] })}
       </Part>
 
+      {/* 크림슨 호가 있는 브리지(무브먼트 윗부분) */}
       <Part part="arcBridge" explode={explode} register={register}>
         {mesh(g.arcBridge, m.arcBridge, { position: [0, 0, -1.6] })}
         {[0.3, Math.PI / 2, Math.PI - 0.3].map((angle) =>
@@ -388,6 +417,7 @@ export function WatchModel({
         )}
       </Part>
 
+      {/* 메인 브리지와 나사 */}
       <Part part="bridges" explode={explode} register={register}>
         {mesh(g.mainBridge, m.bridge, { position: [0, 0, -1.9] })}
         {[
@@ -399,6 +429,7 @@ export function WatchModel({
         )}
       </Part>
 
+      {/* 톱니바퀴 열차 */}
       <Part part="gears" explode={explode} register={register}>
         {mesh(g.gearLarge, m.gold, { position: [-4.2, -4.6, -2.3] })}
         {mesh(g.gearMedium, m.gold, {
@@ -415,6 +446,7 @@ export function WatchModel({
         })}
       </Part>
 
+      {/* 밸런스 휠(진동하는 부품)과 헤어스프링 */}
       <Part part="balance" explode={explode} register={register}>
         <group position={[-6.2, 5.6, -1.2]}>
           {mesh(g.balanceRim, m.gold)}
@@ -433,10 +465,12 @@ export function WatchModel({
         </group>
       </Part>
 
+      {/* 메인 플레이트(무브먼트 바닥판) */}
       <Part part="plate" explode={explode} register={register}>
         {mesh(g.plate, m.plate, { position: [0, 0, -3.4] })}
       </Part>
 
+      {/* 자동 와인딩 로터 */}
       <Part part="rotor" explode={explode} register={register}>
         {mesh(g.rotor, m.rotor, {
           position: [0, 0, -6.2],
@@ -444,6 +478,7 @@ export function WatchModel({
         })}
       </Part>
 
+      {/* 케이스백(뒷면) */}
       <Part part="caseback" explode={explode} register={register}>
         <mesh
           geometry={g.caseback}
@@ -454,6 +489,7 @@ export function WatchModel({
         />
       </Part>
 
+      {/* 스트랩: 양쪽(side 1, -1)에 가죽 또는 브레이슬릿 링크를 놓습니다. */}
       <Part part="strap" explode={explode} register={register}>
         {[1, -1].map((side) => (
           <group
