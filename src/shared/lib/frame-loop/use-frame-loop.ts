@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { createFrameLoop } from '@/shared/lib/canvas'
 
 /**
@@ -10,16 +10,11 @@ export function useFrameLoop(
   callback: (dt: number, elapsed: number) => void,
   active = true,
 ): void {
-  const callbackRef = useRef(callback)
-  useEffect(() => {
-    callbackRef.current = callback
-  })
+  const onFrame = useEffectEvent(callback)
   useEffect(() => {
     if (!active) return
     const start = performance.now()
-    const loop = createFrameLoop((dt, now) =>
-      callbackRef.current(dt, (now - start) / 1000),
-    )
+    const loop = createFrameLoop((dt, now) => onFrame(dt, (now - start) / 1000))
     loop.start()
     return () => loop.stop()
   }, [active])

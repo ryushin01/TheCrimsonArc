@@ -73,17 +73,21 @@ export function Anatomy() {
     })
 
     // 나머지 프레임은 사용자가 스크롤을 시작하면 받습니다. (가만히 첫 화면만 보는 방문자는 핵심 프레임만 받음)
+    const scrollListener = new AbortController()
     const loadRest = () => {
       if (window.scrollY <= 0) return
       sequenceFrames.loadRest()
-      window.removeEventListener('scroll', loadRest)
+      scrollListener.abort()
     }
-    window.addEventListener('scroll', loadRest, { passive: true })
+    window.addEventListener('scroll', loadRest, {
+      passive: true,
+      signal: scrollListener.signal,
+    })
     loadRest()
 
     return () => {
       stopStage()
-      window.removeEventListener('scroll', loadRest)
+      scrollListener.abort()
       stopFrames()
     }
   }, [])

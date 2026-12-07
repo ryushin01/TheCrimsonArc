@@ -1,7 +1,13 @@
-export type DialId = 'black' | 'crimson' | 'navy' | 'snow'
-export type CaseId = 'steel' | 'dlc' | 'titanium'
-export type StrapId = 'leather' | 'crimson' | 'bracelet'
-export type LightId = 'studio' | 'sunset' | 'night'
+/** 견본을 보여 줄 차례대로 적은 선택지 이름. 타입도 이 목록에서 만듭니다. */
+export const DIAL_IDS = ['black', 'crimson', 'navy', 'snow'] as const
+export const CASE_IDS = ['steel', 'titanium', 'dlc'] as const
+export const STRAP_IDS = ['leather', 'crimson', 'bracelet'] as const
+export const LIGHT_IDS = ['studio', 'sunset', 'night'] as const
+
+export type DialId = (typeof DIAL_IDS)[number]
+export type CaseId = (typeof CASE_IDS)[number]
+export type StrapId = (typeof STRAP_IDS)[number]
+export type LightId = (typeof LIGHT_IDS)[number]
 
 export interface WatchConfig {
   dial: DialId

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { DIALS, type DialId } from '@/entities/watch'
+import { DIAL_IDS, DIALS, type DialId } from '@/entities/watch'
 import { OptionGroup } from './OptionGroup'
 
-const OPTIONS = (Object.keys(DIALS) as DialId[]).map((id) => ({
+const OPTIONS = DIAL_IDS.map((id) => ({
   id,
   name: DIALS[id].name,
   swatch: [DIALS[id].base, DIALS[id].print] as const,

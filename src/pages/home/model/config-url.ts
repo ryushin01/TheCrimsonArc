@@ -1,13 +1,9 @@
 import {
-  CASES,
-  type CaseId,
+  CASE_IDS,
   DEFAULT_CONFIG,
-  DIALS,
-  type DialId,
-  LIGHTS,
-  type LightId,
-  STRAPS,
-  type StrapId,
+  DIAL_IDS,
+  LIGHT_IDS,
+  STRAP_IDS,
   type WatchConfig,
 } from '@/entities/watch'
 
@@ -23,9 +19,7 @@ function pick<T extends string>(
   allowed: readonly T[],
   fallback: T,
 ): T {
-  return value !== null && (allowed as readonly string[]).includes(value)
-    ? (value as T)
-    : fallback
+  return allowed.find((item) => item === value) ?? fallback
 }
 
 /**
@@ -48,26 +42,10 @@ export function readConfig(search: string): {
   const params = new URLSearchParams(search)
   return {
     config: {
-      dial: pick(
-        params.get('dial'),
-        Object.keys(DIALS) as DialId[],
-        DEFAULT_CONFIG.dial,
-      ),
-      case: pick(
-        params.get('case'),
-        Object.keys(CASES) as CaseId[],
-        DEFAULT_CONFIG.case,
-      ),
-      strap: pick(
-        params.get('strap'),
-        Object.keys(STRAPS) as StrapId[],
-        DEFAULT_CONFIG.strap,
-      ),
-      light: pick(
-        params.get('light'),
-        Object.keys(LIGHTS) as LightId[],
-        DEFAULT_CONFIG.light,
-      ),
+      dial: pick(params.get('dial'), DIAL_IDS, DEFAULT_CONFIG.dial),
+      case: pick(params.get('case'), CASE_IDS, DEFAULT_CONFIG.case),
+      strap: pick(params.get('strap'), STRAP_IDS, DEFAULT_CONFIG.strap),
+      light: pick(params.get('light'), LIGHT_IDS, DEFAULT_CONFIG.light),
     },
     view: pick(params.get('view'), VIEWS, DEFAULT_VIEW),
   }

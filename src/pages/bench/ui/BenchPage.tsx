@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PRODUCT_SECTIONS, ROUTES, sectionNav } from '@/shared/config'
 import { getDpr } from '@/shared/lib/canvas'
 import { Button } from '@/shared/ui/button'
@@ -149,12 +149,13 @@ export function BenchPage() {
     return collected
   }
 
+  const runFromTest = useEffectEvent(run)
   useEffect(() => {
-    window.__runBench = (options) => run(options)
+    window.__runBench = (options) => runFromTest(options)
     return () => {
       delete window.__runBench
     }
-  })
+  }, [])
 
   return (
     <>

@@ -27,10 +27,14 @@ export function CursorRing() {
       const target = event.target instanceof Element ? event.target : null
       state.current.target = target?.closest(INTERACTIVE) ? 1.7 : 1
     }
-    window.addEventListener('pointerover', onOver, { passive: true })
+    const listeners = new AbortController()
+    window.addEventListener('pointerover', onOver, {
+      passive: true,
+      signal: listeners.signal,
+    })
     return () => {
       release()
-      window.removeEventListener('pointerover', onOver)
+      listeners.abort()
     }
   }, [enabled])
 

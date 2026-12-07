@@ -51,10 +51,14 @@ export function WatchRig({
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') invalidate()
     }
-    window.addEventListener('pointermove', onMove, { passive: true })
+    const listeners = new AbortController()
+    window.addEventListener('pointermove', onMove, {
+      passive: true,
+      signal: listeners.signal,
+    })
     return () => {
       release()
-      window.removeEventListener('pointermove', onMove)
+      listeners.abort()
     }
   }, [invalidate])
   useEffect(() => {

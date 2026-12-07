@@ -142,18 +142,19 @@ function holdAgainstReset(apply: () => void): () => void {
           if (measured) realign()
           measured = true
         })
+  const listeners = new AbortController()
+  const { signal } = listeners
   const stop = () => {
     if (stopped) return
     stopped = true
     window.clearTimeout(timer)
     window.clearTimeout(limit)
     observer?.disconnect()
-    window.removeEventListener('scroll', onScroll)
-    for (const type of USER_INPUTS) window.removeEventListener(type, stop)
+    listeners.abort()
   }
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true, signal })
   for (const type of USER_INPUTS)
-    window.addEventListener(type, stop, { passive: true })
+    window.addEventListener(type, stop, { passive: true, signal })
   observer?.observe(document.body)
   limit = window.setTimeout(stop, RESTORE_HOLD_MAX_MS)
 
@@ -218,14 +219,17 @@ export function useScrollRestoration(): void {
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') saveIfRestored()
     }
-    window.addEventListener('pagehide', saveIfRestored)
-    document.addEventListener('visibilitychange', onVisibilityChange)
+    const listeners = new AbortController()
+    const { signal } = listeners
+    window.addEventListener('pagehide', saveIfRestored, { signal })
+    document.addEventListener('visibilitychange', onVisibilityChange, {
+      signal,
+    })
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
       release()
-      window.removeEventListener('pagehide', saveIfRestored)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
+      listeners.abort()
     }
   }, [])
 }
