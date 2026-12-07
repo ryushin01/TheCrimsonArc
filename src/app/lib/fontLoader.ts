@@ -13,6 +13,7 @@ function loaderElement(): HTMLElement {
   const el = document.createElement('div')
   el.className = 'font-loader'
   el.setAttribute('role', 'status')
+  // 로딩 화면 DOM을 직접 만듭니다(React가 뜨기 전에 보여야 하므로). role="status"로 스크린 리더가 안내를 읽습니다.
   el.innerHTML =
     '<span class="font-loader__bezel" aria-hidden="true"></span>' +
     '<p class="font-loader__text"><span class="font-loader__model" aria-hidden="true">A-01</span>무브먼트를 감는 중입니다</p>'
@@ -27,6 +28,7 @@ export function showFontLoader(
   href: string,
   extraFonts: readonly string[] = [],
 ): Promise<void> {
+  // FontFaceSet(document.fonts)이 없는 아주 오래된 브라우저는 로딩 화면 없이 바로 보여 줍니다.
   const root = document.documentElement
   const fonts = document.fonts as FontFaceSet | undefined
   const link = document.createElement('link')
@@ -40,6 +42,7 @@ export function showFontLoader(
   root.dataset.fonts = 'loading'
   const loader = loaderElement()
   document.body.prepend(loader)
+  // CSS 파일이 로드되면 이행, 실패하면 거부되는 약속
   const linkLoaded = new Promise<void>((resolve, reject) => {
     link.onload = () => resolve()
     link.onerror = () => reject(new Error('글꼴 CSS를 받지 못했습니다.'))
@@ -60,6 +63,7 @@ export function showFontLoader(
     linkLoaded
       .then(() =>
         Promise.all([
+          // '가'를 그려 보게 해 글꼴 파일 중 한글 부분까지 실제로 받게 합니다(글꼴은 쓰이는 글자 범위만 받는 경우가 있음).
           ...WEIGHTS.map((w) => fonts.load(`${w} 1em "S-Core Dream"`, '가')),
           ...extraFonts.map((font) => fonts.load(font, '가A')),
         ]),

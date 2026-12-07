@@ -20,6 +20,7 @@ export function registerServiceWorker(base: string): void {
         // 등록하지 못해도 온라인에서는 그대로 동작합니다.
       })
   }
+  // 이미 다 읽은 페이지면 바로, 아니면 load 이벤트를 기다려 등록합니다.
   if (document.readyState === 'complete') register()
   else window.addEventListener('load', register, { once: true })
 }
