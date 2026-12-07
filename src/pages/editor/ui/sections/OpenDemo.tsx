@@ -102,7 +102,6 @@ export function OpenDemo() {
         )
       }
       // 성공하면 페이지를 떠나므로 잠금은 실패했을 때만 풉니다.
-      // 성공하면 페이지를 떠나므로 잠금은 실패했을 때만 풉니다.
       window.location.assign(`${ROUTES.studio}?${HANDOFF_PARAM}=1`)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason))

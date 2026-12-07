@@ -152,7 +152,6 @@ export class ParticleScene {
     this.applyShape()
   }
 
-  // 단계를 바꿉니다. 동작 줄이기에서는 날아가지 않고 바로 자리를 잡습니다.
   /** 단계를 바꿉니다. 동작 줄이기에서는 날아가지 않고 바로 자리를 잡습니다. */
   show(index: number, { animate = true } = {}): void {
     this.index = Math.max(0, Math.min(this.steps.length - 1, index))

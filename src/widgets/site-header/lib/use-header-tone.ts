@@ -56,7 +56,6 @@ export function useHeaderTone(headerHeight = 72): 'light' | 'dark' {
   return tone
 }
 
-// 스크롤을 조금이라도 내렸는지 (헤더 배경을 깔기 위해)
 /** 스크롤을 조금이라도 내렸는지 (헤더 배경을 깔기 위해) */
 export function useScrolled(offset = 24): boolean {
   const [scrolled, setScrolled] = useState(false)

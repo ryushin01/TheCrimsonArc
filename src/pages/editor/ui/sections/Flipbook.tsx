@@ -63,7 +63,6 @@ export function Flipbook() {
     const base = compositeFrame(sample, frame.id)
     if (!onion) return base
     // 움직이는 혜성 레이어만 앞(빨강)·뒤(파랑) 프레임을 비춰 보입니다.
-    // 움직이는 혜성 레이어만 앞(빨강)·뒤(파랑) 프레임을 비춰 보입니다.
     const comet = sample.layers[sample.layers.length - 1].id
     const previous = getCel(
       sample,

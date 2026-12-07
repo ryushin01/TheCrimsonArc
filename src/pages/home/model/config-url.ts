@@ -9,7 +9,6 @@ import {
   type WatchConfig,
 } from '@/entities/watch'
 
-// 구성기에서 시계를 보는 방향
 /** 구성기에서 시계를 보는 방향 */
 export const VIEWS = ['front', 'side', 'back'] as const
 export type WatchView = (typeof VIEWS)[number]

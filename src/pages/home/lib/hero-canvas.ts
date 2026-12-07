@@ -22,7 +22,6 @@ import {
 // 제목 글꼴: 대체 글꼴(Arial Narrow)까지 적어 글꼴이 늦어도 깨지지 않게 합니다.
 const TITLE_FONT = '"Electrolize", "Arial Narrow", sans-serif'
 
-// 첫 화면 캔버스를 어디서 그리는지와 그 FPS. 디버그 패널이 읽습니다.
 /** 첫 화면 캔버스를 어디서 그리는지와 그 FPS. 디버그 패널이 읽습니다. */
 export const heroRuntime = {
   mode: 'none' as 'worker' | 'main' | 'none',
@@ -191,7 +190,6 @@ export function mountHeroCanvas(
     titleTimer = window.setTimeout(() => void makeTitle(target, token), 120)
   }
 
-  // 캔버스는 hero의 여백(padding)까지 덮으므로 hero가 아니라 캔버스 자신의 크기를 잽니다.
   // 캔버스는 hero의 여백(padding)까지 덮으므로 hero가 아니라 캔버스 자신의 크기를 잽니다.
   const watchSize = (target: HTMLCanvasElement) =>
     observeCanvasSize(

@@ -34,7 +34,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 const nextFrame = () =>
   new Promise<number>((resolve) => requestAnimationFrame(resolve))
 
-// 한 방식·입자 수로 measureMs 동안 움직이며 FPS를 잽니다.
 /** 한 방식·입자 수로 measureMs 동안 움직이며 FPS를 잽니다. */
 async function measure(
   stage: HTMLElement,

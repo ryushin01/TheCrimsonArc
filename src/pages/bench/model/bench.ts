@@ -35,7 +35,6 @@ export interface BenchResult {
   scriptMs: number
 }
 
-// 입자마다 다른 궤도를 돌도록 목표점을 옮깁니다. 세 방식 모두 같은 계산을 합니다.
 /** 입자마다 다른 궤도를 돌도록 목표점을 옮깁니다. 세 방식 모두 같은 계산을 합니다. */
 export function createSwarm(
   count: number,
@@ -70,7 +69,6 @@ export function stepSwarm(
   }
 }
 
-// 결과를 README에 붙일 수 있는 마크다운 표로 만듭니다.
 /** 결과를 README에 붙일 수 있는 마크다운 표로 만듭니다. */
 export function resultsToMarkdown(results: readonly BenchResult[]): string {
   const head = `| 입자 수 | ${TECHNIQUES.map((technique) => technique.name).join(' | ')} |`

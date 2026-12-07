@@ -9,7 +9,6 @@ export const SLICE_DEPTH = 0.13
 /** 호의 무게 중심이 원점에 오도록 내리는 거리 */
 export const ARC_OFFSET_Y = -0.78
 
-// 위쪽 반원 띠(아치)를 두께 있게 뽑아 낸 한 장 (레이어 하나에 해당)
 /** 위쪽 반원 띠(아치)를 두께 있게 뽑아 낸 한 장 (레이어 하나에 해당) */
 export function createArcSliceGeometry(): ExtrudeGeometry {
   // 외곽선: 바깥 반원(0→π) → 직선 → 안쪽 반원(π→0, 시계 방향) → 닫기

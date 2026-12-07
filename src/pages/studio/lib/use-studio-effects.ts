@@ -5,7 +5,6 @@ import { useFrameLoop } from '@/shared/lib/frame-loop'
 import type { StudioStore } from '../model/studio-store'
 import { useStudio } from '../model/use-studio'
 
-// 재생 중이면 FPS에 맞춰 프레임을 넘깁니다.
 /** 재생 중이면 FPS에 맞춰 프레임을 넘깁니다. */
 export function usePlayback(store: StudioStore): void {
   const playing = useStudio((state) => state.playing)
@@ -33,7 +32,6 @@ function isTextField(target: EventTarget | null): boolean {
   )
 }
 
-// Ctrl(⌘)+Z 되돌리기, Ctrl(⌘)+Shift+Z·Ctrl+Y 다시 하기. 글자 입력 칸에서는 브라우저 기본 동작을 둡니다.
 /** Ctrl(⌘)+Z 되돌리기, Ctrl(⌘)+Shift+Z·Ctrl+Y 다시 하기. 글자 입력 칸에서는 브라우저 기본 동작을 둡니다. */
 export function useHistoryShortcuts(store: StudioStore): void {
   useEffect(() => {
@@ -60,7 +58,6 @@ export function useHistoryShortcuts(store: StudioStore): void {
   }, [store])
 }
 
-// 바꾼 것이 있으면 페이지를 떠나기 전에 브라우저가 확인하게 합니다.
 /** 바꾼 것이 있으면 페이지를 떠나기 전에 브라우저가 확인하게 합니다. */
 export function useLeaveGuard(): void {
   const dirty = useStudio((state) => state.dirty)

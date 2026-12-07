@@ -45,7 +45,6 @@ export function LayerStack() {
   }, [sample, frameId, visible])
 
   // 마우스가 무대 어디에 있는지에 따라 쌓인 레이어가 lerp로 천천히 기울어집니다.
-  // 마우스가 무대 어디에 있는지에 따라 쌓인 레이어가 lerp로 천천히 기울어집니다.
   useFrameLoop((dt) => {
     const element = stack.current
     const box = stage.current?.getBoundingClientRect()

@@ -4,7 +4,6 @@ import { type RefObject, useEffect } from 'react'
 import { clamp } from '@/shared/lib/math'
 import { scrollStore } from '@/shared/lib/scroll'
 
-// 3D 무대가 따라가는 스크롤 구간
 /** 3D 무대가 따라가는 스크롤 구간 */
 export type ChapterId = 'hero' | 'about' | 'process' | 'frames' | 'flipbook'
 
@@ -33,7 +32,6 @@ function measureAll() {
 // ResizeObserver 하나를 모든 구간이 나눠 씁니다.
 let observer: ResizeObserver | null = null
 
-// 섹션의 문서 안 위치를 재 두고, 크기가 바뀌면 다시 잽니다. (매 프레임 레이아웃을 읽지 않으려는 것)
 /** 섹션의 문서 안 위치를 재 두고, 크기가 바뀌면 다시 잽니다. (매 프레임 레이아웃을 읽지 않으려는 것) */
 export function useChapter(
   id: ChapterId,
@@ -88,7 +86,6 @@ export function chapterProgress(
   return clamp((scrollY - box.top) / Math.max(1, box.height - viewportHeight))
 }
 
-// 섹션이 끝나는 문서 위치 (3D 무대를 멈출 지점 계산용)
 /** 섹션이 끝나는 문서 위치 (3D 무대를 멈출 지점 계산용) */
 export function chapterBottom(id: ChapterId): number | null {
   const box = boxes.get(id)

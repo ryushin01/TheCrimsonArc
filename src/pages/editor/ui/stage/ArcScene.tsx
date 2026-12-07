@@ -185,7 +185,6 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     streaks.current?.update(dt, bell(m.process, 0.04, 0.24, 0.6, 0.8), isPaused)
 
     // 소개 섹션의 지시선이 가리킬 화면 좌표: 앞쪽 조각 4장의 바깥 테두리
-    // 소개 섹션의 지시선이 가리킬 화면 좌표: 앞쪽 조각 4장의 바깥 테두리
     rootGroup.updateMatrixWorld(true)
     const showAnchors = m.about > 0.04 && m.about < 0.96
     for (let i = 0; i < ANCHOR_COUNT; i += 1) {

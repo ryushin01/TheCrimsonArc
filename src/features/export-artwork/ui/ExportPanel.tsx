@@ -190,7 +190,6 @@ export function ExportPanel({
       }
 
       // 그사이 패널이 사라졌으면 결과를 버립니다. (놓아줄 곳이 없는 미리보기 주소를 만들지 않음)
-      // 그사이 패널이 사라졌으면 결과를 버립니다. (놓아줄 곳이 없는 미리보기 주소를 만들지 않음)
       if (controller.signal.aborted) return
       const name = toFileName(
         format === 'sheet' ? `${fileName}-sheet` : fileName,

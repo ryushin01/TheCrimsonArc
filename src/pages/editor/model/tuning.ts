@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from 'react'
 
-// lil-gui 튜닝 패널로 바꿀 수 있는 3D 무대 값
 /** lil-gui 튜닝 패널로 바꿀 수 있는 3D 무대 값 */
 export interface TuningParams {
   arcColor: string
@@ -68,7 +67,6 @@ export const tuningStore = {
   },
 }
 
-// 값 하나만 구독합니다. (바뀔 때만 다시 그림)
 /** 값 하나만 구독합니다. (바뀔 때만 다시 그림) */
 export function useTuningValue<K extends keyof TuningParams>(
   key: K,

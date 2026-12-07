@@ -5,7 +5,6 @@ import { type Artwork, addLayer, createSampleArtwork } from '@/entities/artwork'
 import { type StudioStore, createStudioStore } from '../model/studio-store'
 import { StudioContext } from '../model/use-studio'
 
-// 샘플 작품 위에 빈 '내 그림' 레이어를 얹어, 샘플을 망치지 않고 바로 그릴 수 있게 시작합니다.
 /** 샘플 작품 위에 빈 '내 그림' 레이어를 얹어, 샘플을 망치지 않고 바로 그릴 수 있게 시작합니다. */
 export function createInitialStore(artwork?: Artwork): StudioStore {
   if (artwork) return createStudioStore(artwork)

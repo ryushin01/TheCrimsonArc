@@ -7,7 +7,6 @@ import {
 } from '@/shared/lib/gif'
 import type { EncodeRequest, EncodeResponse } from './encode.worker'
 
-// 그만둔 내보내기의 오류 (호출한 쪽에서 error.name === 'AbortError'로 가려냅니다)
 /** 그만둔 내보내기의 오류 (호출한 쪽에서 error.name === 'AbortError'로 가려냅니다) */
 function abortError(): DOMException {
   return new DOMException('내보내기를 그만두었습니다.', 'AbortError')

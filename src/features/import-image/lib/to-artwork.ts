@@ -11,7 +11,6 @@ import {
 import { fitWithin, placeCentered, resizeArea } from '@/shared/lib/pixel'
 import type { ImportedImage } from './read-image'
 
-// 연 이미지로 새 작품을 만듭니다. 움직이는 GIF는 프레임마다 한 장씩 들어갑니다.
 /** 연 이미지로 새 작품을 만듭니다. 움직이는 GIF는 프레임마다 한 장씩 들어갑니다. */
 export function importedToArtwork(image: ImportedImage): Artwork {
   let artwork = createArtwork({

@@ -20,7 +20,6 @@ const COUNT = 150
 const NEAR = 7
 const FAR = -42
 
-// 렌더마다 같은 배치가 나오도록 씨앗값으로 만드는 의사 난수
 /** 렌더마다 같은 배치가 나오도록 씨앗값으로 만드는 의사 난수 */
 function seeded(seed: number) {
   let state = seed >>> 0
@@ -30,7 +29,6 @@ function seeded(seed: number) {
   }
 }
 
-// 화면 가운데에서 바깥으로 쏟아지는 빛줄기 (작동 원리 섹션의 '가속' 연출)
 /** 화면 가운데에서 바깥으로 쏟아지는 빛줄기 (작동 원리 섹션의 '가속' 연출) */
 // React 19: 함수 컴포넌트가 ref를 일반 prop처럼 받습니다(forwardRef 불필요).
 export function Streaks({ ref }: { ref?: Ref<StreaksHandle> }) {

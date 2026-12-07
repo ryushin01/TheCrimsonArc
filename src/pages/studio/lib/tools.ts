@@ -20,7 +20,6 @@ export const TOOL_LABELS: Record<Tool, string> = {
   picker: '스포이트',
 }
 
-// 캔버스에 초점이 있을 때만 동작하는 한 글자 단축키 (KWCAG 6.1.4)
 /** 캔버스에 초점이 있을 때만 동작하는 한 글자 단축키 (KWCAG 6.1.4) */
 export const TOOL_KEYS: Record<Tool, string> = {
   pen: 'B',
@@ -59,7 +58,6 @@ export function applyTool(
   return true
 }
 
-// 합친 그림에서 (x, y)의 색. 투명하면 null
 /** 합친 그림에서 (x, y)의 색. 투명하면 null */
 export function pickColor(
   composite: Uint8ClampedArray,

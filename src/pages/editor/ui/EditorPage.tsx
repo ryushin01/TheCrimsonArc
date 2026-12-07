@@ -31,7 +31,6 @@ import { Specs } from './sections/Specs'
 // lazy: 3D 무대(three.js)는 별도 파일로 쪼개 필요할 때 내려받습니다. 첫 화면 용량이 줄어듭니다.
 const ArcStage = lazy(() => import('./stage/ArcStage'))
 
-// 3D 무대는 첫 화면의 글자가 먼저 그려진 뒤에 받습니다.
 /** 3D 무대는 첫 화면의 글자가 먼저 그려진 뒤에 받습니다. */
 function useDeferredStage(): boolean {
   const [ready, setReady] = useState(false)

@@ -13,7 +13,6 @@ export function useStudioStore(): StudioStore {
   return store
 }
 
-// 상태 일부만 골라 구독합니다. 고른 값이 같으면 다시 그리지 않습니다.
 /** 상태 일부만 골라 구독합니다. 고른 값이 같으면 다시 그리지 않습니다. */
 export function useStudio<T>(select: (state: StudioState) => T): T {
   const store = useStudioStore()

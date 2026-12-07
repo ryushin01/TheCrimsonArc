@@ -24,7 +24,6 @@ export function Timeline() {
   const activeIndex = findFrameIndex(artwork, activeFrameId)
 
   // 고른 프레임이 가로 목록 밖에 있으면 목록만 옆으로 옮깁니다. (페이지는 세로로 움직이지 않음)
-  // 고른 프레임이 가로 목록 밖에 있으면 목록만 옆으로 옮깁니다. (페이지는 세로로 움직이지 않음)
   useEffect(() => {
     const container = list.current
     const item = container?.querySelector<HTMLElement>('[data-active="true"]')

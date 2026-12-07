@@ -53,7 +53,6 @@ export interface CanvasViewProps {
   onDropFile: (file: File) => void
 }
 
-// 그리기 화면. 마우스·펜·터치와 키보드(화살표 + Space)로 그립니다.
 /** 그리기 화면. 마우스·펜·터치와 키보드(화살표 + Space)로 그립니다. */
 export function CanvasView({ onDropFile }: CanvasViewProps) {
   const store = useStudioStore()
@@ -162,7 +161,6 @@ export function CanvasView({ onDropFile }: CanvasViewProps) {
     if (current)
       art = setCel(art, current.layerId, current.frameId, current.buffer.data)
     const data = compositeFrame(art, state.activeFrameId)
-    // 어니언 스킨: 지금 레이어의 앞(빨강)·뒤(파랑) 프레임을 옅게 비춥니다.
     // 어니언 스킨: 지금 레이어의 앞(빨강)·뒤(파랑) 프레임을 옅게 비춥니다.
     if (state.onionSkin && !state.playing && art.frames.length > 1) {
       const index = findFrameIndex(art, state.activeFrameId)

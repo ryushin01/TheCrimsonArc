@@ -37,7 +37,6 @@ const searchAtom = atom(
 const selectionAtom = atom((get) => readConfig(get(searchAtom)))
 
 // 항목마다 나눠 두어, 한 항목(예: 보는 방향)만 바뀌면 조합 객체가 그대로 유지됩니다. (재질을 다시 만들지 않음)
-// 항목마다 나눠 두어, 한 항목(예: 보는 방향)만 바뀌면 조합 객체가 그대로 유지됩니다. (재질을 다시 만들지 않음)
 const dialAtom = atom((get) => get(selectionAtom).config.dial)
 const caseAtom = atom((get) => get(selectionAtom).config.case)
 const strapAtom = atom((get) => get(selectionAtom).config.strap)
