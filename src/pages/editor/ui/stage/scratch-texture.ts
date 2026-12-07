@@ -1,3 +1,5 @@
+// 긁힌 금속 질감 텍스처: Canvas 2D로 잡음과 가는 흠집을 그려 거칠기·요철 지도로 씁니다.
+
 import { CanvasTexture, RepeatWrapping } from 'three'
 
 /** 같은 무늬가 나오도록 씨앗값으로 만드는 의사 난수 */
@@ -19,8 +21,10 @@ export function createScratchTexture(size = 512): CanvasTexture | null {
   canvas.height = size
   const context = canvas.getContext('2d')
   if (!context) return null
+  // 고정 씨앗이라 새로고침해도 같은 무늬입니다.
   const random = seeded(20261113)
 
+  // 바탕: 회색 중간값 주변의 고운 잡음
   const image = context.createImageData(size, size)
   for (let i = 0; i < image.data.length; i += 4) {
     const value = 120 + (random() - 0.5) * 36
@@ -31,6 +35,7 @@ export function createScratchTexture(size = 512): CanvasTexture | null {
   }
   context.putImageData(image, 0, 0)
 
+  // 흠집: 밝고 어두운 가는 곡선을 320개 긋습니다. 대부분 같은 방향으로 쓸려 있고 가끔 다른 방향입니다.
   context.lineCap = 'round'
   for (let i = 0; i < 320; i += 1) {
     const bright = random() > 0.45
@@ -58,6 +63,7 @@ export function createScratchTexture(size = 512): CanvasTexture | null {
     context.stroke()
   }
 
+  // RepeatWrapping으로 타일처럼 반복해 넓은 면에도 무늬가 이어집니다.
   const texture = new CanvasTexture(canvas)
   texture.wrapS = RepeatWrapping
   texture.wrapT = RepeatWrapping
