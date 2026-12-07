@@ -1,3 +1,5 @@
+// /bench/ 페이지: 같은 입자 계산을 Canvas 2D·DOM·SVG 세 방식으로 그려 FPS를 재고 표로 비교합니다. 사용자가 버튼을 누르거나, 측정 스크립트가 window.__runBench를 불러 시작합니다.
+
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PRODUCT_SECTIONS, ROUTES, sectionNav } from '@/shared/config'
 import { getDpr } from '@/shared/lib/canvas'
@@ -16,6 +18,7 @@ import {
 } from '../model/bench'
 import styles from './BenchPage.module.css'
 
+// 측정 스크립트가 부르는 전역 함수의 타입
 declare global {
   interface Window {
     /** 측정 스크립트가 부르는 함수: 모든 조합을 재고 결과를 돌려줍니다. */
@@ -26,6 +29,7 @@ declare global {
   }
 }
 
+// SVG 요소는 이 이름공간으로 만들어야 합니다(createElementNS).
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const nextFrame = () =>
   new Promise<number>((resolve) => requestAnimationFrame(resolve))
@@ -40,8 +44,10 @@ async function measure(
   stage.replaceChildren()
   const { width, height } = STAGE
   const swarm = createSwarm(count, width, height)
+  // 방식마다 요소를 만들고 '그리는 함수(draw)'를 정합니다. 계산(stepSwarm)은 공통입니다.
   let draw: () => void
 
+  // Canvas 2D: 입자 전부를 한 경로(beginPath~fill)로 모아 한 번에 칠합니다. 화면 배율(dpr)에 맞춰 캔버스를 키웁니다.
   if (technique === 'canvas') {
     const canvas = document.createElement('canvas')
     const dpr = getDpr(2)
@@ -60,6 +66,7 @@ async function measure(
       context.fillStyle = '#ff5470'
       context.fill()
     }
+    // DOM: 입자마다 <div>를 만들고 transform으로 위치만 바꿉니다(레이아웃을 건드리지 않는 속성).
   } else if (technique === 'dom') {
     const layer = document.createElement('div')
     layer.className = styles.layer ?? ''
@@ -76,6 +83,7 @@ async function measure(
           `translate(${particle.x - 1}px, ${particle.y - 1}px)`
       })
     }
+    // SVG: 입자마다 <rect>를 만들고 x·y 속성을 바꿉니다.
   } else {
     const svg = document.createElementNS(SVG_NS, 'svg')
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
@@ -97,6 +105,7 @@ async function measure(
     }
   }
 
+  // 측정 루프: 워밍업(JIT·캐시가 안정되기를 기다림) 동안은 재지 않고, 그 뒤 measureMs 동안 프레임 수와 스크립트 시간을 모읍니다.
   const start = await nextFrame()
   let frames = 0
   let scriptTime = 0
@@ -112,6 +121,7 @@ async function measure(
     frames += 1
     scriptTime += spent
     if (now - measureStart >= measureMs) {
+      // 평균 FPS = (프레임 수 − 1) × 1000 ÷ 걸린 시간(ms). 첫 프레임은 간격이 없어 뺍니다.
       const fps = ((frames - 1) * 1000) / Math.max(1, now - measureStart)
       stage.replaceChildren()
       return { technique, count, fps, scriptMs: scriptTime / frames }
@@ -119,13 +129,16 @@ async function measure(
   }
 }
 
+// 측정 페이지: 모든 조합(입자 수 × 방식)을 차례로 재며 결과를 표에 채웁니다.
 export function BenchPage() {
   const stageRef = useRef<HTMLDivElement>(null)
   const [results, setResults] = useState<BenchResult[]>([])
   const [running, setRunning] = useState(false)
   const [status, setStatus] = useState('')
+  // 동시에 두 번 돌지 않게 하는 잠금(렌더와 상관없어 ref)
   const runningRef = useRef(false)
 
+  // 모든 조합을 재고 결과를 돌려줍니다. 측정 중에는 상태 문구로 진행을 알립니다(role="status").
   const run = async (options?: { warmupMs?: number; measureMs?: number }) => {
     const stage = stageRef.current
     if (!stage || runningRef.current) return []
@@ -149,6 +162,7 @@ export function BenchPage() {
     return collected
   }
 
+  // useEffectEvent: 최신 상태를 읽는 함수를 이펙트 의존성에 넣지 않고 쓰게 해, 전역 함수를 한 번만 등록합니다.
   const runFromTest = useEffectEvent(run)
   useEffect(() => {
     window.__runBench = (options) => runFromTest(options)
@@ -165,6 +179,7 @@ export function BenchPage() {
         cta={{ href: ROUTES.home, label: 'Showcase', title: '시계 쇼케이스' }}
       />
       <main id="main" className={styles.page}>
+        {/* 소개와 시작 버튼 */}
         <header className={styles.head}>
           <p className={styles.eyebrow} lang="en">
             Benchmark
@@ -186,6 +201,7 @@ export function BenchPage() {
           </p>
         </header>
 
+        {/* 결과 표: 가로로 넘칠 수 있어 키보드로 스크롤되게 tabIndex=0과 role="region"·이름을 줍니다(WCAG 2.1.1). */}
         <div className={styles.results}>
           <div
             className={styles.tableWrap}
@@ -232,6 +248,7 @@ export function BenchPage() {
             </table>
           </div>
 
+          {/* 측정용 무대: 그림은 장식이므로 스크린 리더에서 숨깁니다. 결과는 표로 전달합니다. */}
           <div
             ref={stageRef}
             className={styles.stage}
@@ -244,6 +261,7 @@ export function BenchPage() {
           />
         </div>
 
+        {/* 모든 측정이 끝나면 README에 붙일 마크다운 표를 접어서 보여 줍니다(<details>). */}
         {results.length === COUNTS.length * TECHNIQUES.length ? (
           <details className={styles.markdown}>
             <summary>README에 붙일 마크다운 표</summary>

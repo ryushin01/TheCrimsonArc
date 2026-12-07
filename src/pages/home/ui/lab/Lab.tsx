@@ -1,8 +1,11 @@
+// '실험실' 구간: 같은 사이트의 다른 화면(성능 비교·편집기 소개·스튜디오·Storybook) 링크 카드
+
 import { ROUTES, SITE } from '@/shared/config'
 import { Icon } from '@/shared/ui/icon'
 import { SectionHead } from '../SectionHead'
 import styles from './Lab.module.css'
 
+// 카드 한 장의 내용
 interface LabLink {
   id: string
   href: string
@@ -11,6 +14,7 @@ interface LabLink {
   body: string
 }
 
+// 링크 목록 데이터
 const LINKS: readonly LabLink[] = [
   {
     id: 'bench',
@@ -58,6 +62,7 @@ export function Lab() {
         lead="같은 저장소에서 만든 다른 화면들입니다. 주소에 ?debug를 붙이면 이 페이지의 lil-gui 디버그 패널이 열린 채로 시작합니다."
         tone="light"
       />
+      {/* 카드 목록: 카드마다 제목(h3)에 링크를 겁니다. */}
       <ul className={styles.list}>
         {LINKS.map((link) => (
           <li key={link.id} className={styles.card}>

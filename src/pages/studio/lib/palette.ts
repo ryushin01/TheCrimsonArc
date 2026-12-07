@@ -1,3 +1,5 @@
+// 스튜디오의 기본 색 목록입니다. 이름을 붙여 두면 색 버튼의 접근 가능한 이름(스크린 리더가 읽음)으로 씁니다.
+
 /** 스튜디오 기본 팔레트 (브랜드 색 + 자주 쓰는 색) */
 export const PALETTE: ReadonlyArray<{ name: string; color: string }> = [
   { name: '밤', color: '#14040b' },

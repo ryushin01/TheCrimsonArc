@@ -1,5 +1,8 @@
+// 구성기의 크로노그래프 컨트롤: 시계의 2시·4시 푸셔를 화면 버튼으로 눌러 봅니다.
+
 import styles from './ConfigControls.module.css'
 
+// 부모가 크로노그래프 상태와 누르는 동작을 정합니다. 이 컴포넌트는 버튼과 안내만 그립니다.
 export interface ChronoControlsProps {
   /** 크로노그래프가 도는 중인지 (2시 푸셔 글자가 '정지'로 바뀜) */
   running: boolean
@@ -22,6 +25,7 @@ export function ChronoControls({
   return (
     <fieldset className={styles.group}>
       <legend className={styles.legend}>크로노그래프</legend>
+      {/* 푸셔 버튼 둘: 2시는 시작·정지(상태에 따라 글자가 바뀜), 4시는 초기화 */}
       <div className={styles.buttons}>
         <button
           type="button"
@@ -36,6 +40,7 @@ export function ChronoControls({
           <span className={styles.position}>4시 푸셔</span> 초기화
         </button>
       </div>
+      {/* 누른 결과 알림: 영역을 처음부터 두고 글만 바꿔야 스크린 리더가 읽습니다(role="status"). */}
       <p className={styles.status} role="status">
         {message}
       </p>

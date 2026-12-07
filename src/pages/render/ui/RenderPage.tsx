@@ -1,3 +1,5 @@
+// 시계 이미지 시퀀스(192장)와 인트로 라인업을 미리 그려 두는 개발용 페이지입니다. 스크립트(pnpm sequence·lineup)가 이 페이지를 열어 window 함수를 불러 프레임을 이미지로 받습니다.
+
 import { Canvas, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -15,6 +17,7 @@ import {
   showcaseTime,
 } from '@/entities/watch'
 
+// 스크립트와 페이지가 주고받는 전역 함수·값의 타입
 declare global {
   interface Window {
     /** 시퀀스 생성 스크립트가 부르는 함수: i번째 프레임을 그려 data URL로 돌려줍니다. */
@@ -43,6 +46,7 @@ interface Shot {
   config: WatchConfig
 }
 
+// 그림을 그릴 시각은 고정해 매번 같은 그림이 나오게 합니다.
 const SHOWCASE_TIME = showcaseTime()
 
 /**
@@ -55,6 +59,7 @@ const LINEUP_POSE: FrameState = {
   explode: 0,
 }
 
+// requestAnimationFrame 한 번 기다리기: 장면이 새 값으로 다시 그려질 시간을 줍니다.
 const nextFrame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
@@ -72,6 +77,7 @@ function lineupShot(index: number): Shot {
   }
 }
 
+// 캡처: 요청이 오면 장면을 바꾸고 세 프레임을 기다린 뒤 캔버스를 이미지 주소(data URL)로 돌려줍니다. preserveDrawingBuffer가 켜져 있어야 읽을 수 있습니다.
 function Capture({ onShot }: { onShot: (shot: Shot) => void }) {
   const gl = useThree((state) => state.gl)
   useEffect(() => {
@@ -111,6 +117,7 @@ export function RenderPage() {
       : lineupShot(lineupIndex),
   )
   const { pose, config } = shot
+  // 시계가 그릴 준비를 마쳤을 때 전역 표시를 켜서 스크립트가 기다릴 수 있게 합니다.
   const onReady = useCallback(() => {
     window.__renderReady = true
   }, [])
@@ -118,11 +125,13 @@ export function RenderPage() {
   return (
     <main style={{ width: size, height: size }}>
       <h1 className="visually-hidden">시퀀스 렌더</h1>
+      {/* 알 수 없는 라인업 번호로 열었을 때의 안내 */}
       {unknownLineup ? (
         <p role="alert">
           {lineup}번 라인업 조합은 없습니다. (0~{LINEUP.length - 1})
         </p>
       ) : null}
+      {/* 카메라와 캔버스 설정: dpr 1로 장치 배율과 상관없이 같은 크기, preserveDrawingBuffer로 이미지 읽기를 허용합니다. */}
       <Canvas
         dpr={1}
         style={{ width: size, height: size }}

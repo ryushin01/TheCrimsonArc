@@ -1,3 +1,5 @@
+// 첫 화면 로딩 진행 상태(받은 비율·끝남) 저장소입니다. 로딩 화면과 첫 화면이 같은 값을 보도록 React 밖에 둔 평범한 객체이고, useSyncExternalStore로 읽습니다.
+
 import { useSyncExternalStore } from 'react'
 
 export interface LoadState {
@@ -6,10 +8,12 @@ export interface LoadState {
   done: boolean
 }
 
+// 상태와 구독자 목록: 모듈에 하나뿐입니다.
 type Listener = () => void
 const listeners = new Set<Listener>()
 let state: LoadState = { progress: 0, done: false }
 
+// 읽기·쓰기·구독. set은 새 객체로 교체해 구독자에게 알립니다.
 export const loadStore = {
   get(): LoadState {
     return state
@@ -31,6 +35,7 @@ export const loadStore = {
   },
 }
 
+// React에서 읽는 훅
 export function useLoadState(): LoadState {
   return useSyncExternalStore(loadStore.subscribe, loadStore.get, loadStore.get)
 }

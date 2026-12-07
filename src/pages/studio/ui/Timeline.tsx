@@ -1,3 +1,5 @@
+// 스튜디오 아래쪽 타임라인: 재생·속도·어니언 스킨 조절, 프레임 목록(선택), 프레임 추가·복제·이동·삭제 버튼
+
 import { useEffect, useId, useRef } from 'react'
 import { FrameThumbnail, findFrameIndex } from '@/entities/artwork'
 import { LIMITS } from '@/shared/config'
@@ -7,6 +9,7 @@ import { useStudio, useStudioStore } from '../model/use-studio'
 import panel from './Panel.module.css'
 import styles from './Timeline.module.css'
 
+// 타임라인: 상태 저장소를 구독해 그립니다.
 export function Timeline() {
   const store = useStudioStore()
   const artwork = useStudio((state) => state.artwork)
@@ -16,6 +19,7 @@ export function Timeline() {
   const titleId = useId()
   const fpsId = useId()
   const radioName = useId()
+  // 프레임 목록(<ol>)과 지금 프레임의 위치
   const list = useRef<HTMLOListElement>(null)
   const activeIndex = findFrameIndex(artwork, activeFrameId)
 
@@ -24,6 +28,7 @@ export function Timeline() {
     const container = list.current
     const item = container?.querySelector<HTMLElement>('[data-active="true"]')
     if (!container || !item) return
+    // scrollIntoView는 페이지 전체를 움직일 수 있어, 목록의 scrollLeft만 직접 바꿉니다.
     const left = item.offsetLeft
     const right = left + item.offsetWidth
     if (left < container.scrollLeft) container.scrollLeft = left - 8
@@ -41,6 +46,7 @@ export function Timeline() {
         <h2 id={titleId} className={panel.title}>
           프레임 {activeIndex + 1}/{artwork.frames.length}
         </h2>
+        {/* 재생 제어: 재생/정지 버튼, 속도(fps), 어니언 스킨(앞뒤 프레임 비춤) */}
         <div className={styles.playback}>
           <button
             type="button"
@@ -50,6 +56,7 @@ export function Timeline() {
             <Icon name={playing ? 'stop' : 'play'} size={16} />
             {playing ? '정지' : '재생'}
           </button>
+          {/* 속도 입력: 유효한 양수일 때만 저장소에 반영합니다. 연속 입력은 저장소에서 되돌리기 한 번으로 묶습니다. */}
           <label className={styles.fps} htmlFor={fpsId}>
             속도
             <input
@@ -77,6 +84,7 @@ export function Timeline() {
         </div>
       </div>
 
+      {/* 프레임 목록: 하나만 고르므로 라디오 그룹입니다. 번호는 '프레임 01'처럼 읽히게 보이지 않는 글자를 붙입니다. */}
       <fieldset className={panel.group}>
         <legend className="visually-hidden">편집할 프레임</legend>
         <ol ref={list} className={styles.frames}>
@@ -107,6 +115,7 @@ export function Timeline() {
         </ol>
       </fieldset>
 
+      {/* 프레임 동작 버튼: 한도에 닿거나 더 옮길 곳이 없으면 비활성화합니다. */}
       <div className={panel.row}>
         <button
           type="button"

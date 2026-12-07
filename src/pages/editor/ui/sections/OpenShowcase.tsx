@@ -1,3 +1,5 @@
+// '열기' 구간: 설명과, 이미지를 열어 픽셀 아트로 바꿔 보는 OpenDemo 데모
+
 import styles from './Card.module.css'
 import { OpenDemo } from './OpenDemo'
 import { Showcase } from './Showcase'

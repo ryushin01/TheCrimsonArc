@@ -1,3 +1,5 @@
+// 스튜디오의 내보내기 창: 공용 Dialog 안에 export-artwork 기능의 패널을 넣습니다.
+
 import { ExportPanel } from '@/features/export-artwork'
 import { Dialog } from '@/shared/ui/dialog'
 import { useStudio } from '../model/use-studio'
@@ -19,6 +21,7 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
       tone="dark"
       size="wide"
     >
+      {/* 닫혀 있을 때는 패널을 그리지 않아, 열 때마다 처음 상태로 시작하고 열려 있는 동안만 작업을 합니다. */}
       {open ? (
         <ExportPanel
           artwork={artwork}

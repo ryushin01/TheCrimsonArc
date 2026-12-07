@@ -1,3 +1,5 @@
+// 첫 화면 맨 위 구간(히어로): 제목과 소개 글은 본문(HTML)에 두고, 뒤의 로딩 링·빛 효과 캔버스는 mountHeroCanvas가 Worker로 그립니다.
+
 import { useEffect, useEffectEvent, useId, useRef } from 'react'
 import { useMotion } from '@/shared/lib/motion'
 import { Icon } from '@/shared/ui/icon'
@@ -22,13 +24,17 @@ function LoadProgress() {
   )
 }
 
+// 히어로 구간
 export function Hero() {
   const titleId = useId()
+  // 캔버스를 붙일 구간 요소와, 만들어 둔 제어기
   const hostRef = useRef<HTMLElement>(null)
   const controllerRef = useRef<HeroCanvasController | null>(null)
   const { paused } = useMotion()
+  // useEffectEvent: 최신 paused를 읽되 캔버스를 다시 만들지 않게 이펙트 의존성에서 빼 줍니다.
   const readPaused = useEffectEvent(() => paused)
 
+  // 처음 한 번만 캔버스를 만들어 붙이고, 사라질 때 정리합니다.
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
@@ -42,6 +48,7 @@ export function Hero() {
     }
   }, [])
 
+  // 움직임 멈춤이 바뀌면 캔버스 제어기에 전달합니다.
   useEffect(() => {
     controllerRef.current?.setPaused(paused)
   }, [paused])
@@ -53,6 +60,7 @@ export function Hero() {
       data-theme="dark"
       aria-labelledby={titleId}
     >
+      {/* 글 내용은 캔버스가 아니라 HTML이라 검색엔진·스크린 리더가 읽습니다. */}
       <div className={styles.content}>
         <p className={styles.eyebrow}>
           <span lang="en">Mechanical Pilot Watch</span>
@@ -75,9 +83,11 @@ export function Hero() {
           스크롤해서 살펴보기
         </a>
       </div>
+      {/* 안내 문구는 장식(aria-hidden)입니다. */}
       <p className={styles.note} lang="en" aria-hidden="true">
         Move your cursor
       </p>
+      {/* 진행률 알림(보이지 않는 <progress>) */}
       <LoadProgress />
     </section>
   )

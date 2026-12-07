@@ -1,6 +1,9 @@
+// 첫 화면의 구간 머리: 영문 번호 줄, 제목(h2), 소개 문장. tone으로 밝은·어두운 바탕을 맞추고 id로 섹션의 aria-labelledby와 연결합니다.
+
 import type { ReactNode } from 'react'
 import styles from './SectionHead.module.css'
 
+// 부모가 정하는 값들
 export interface SectionHeadProps {
   /** 제목 요소의 아이디 (섹션의 aria-labelledby가 가리킵니다) */
   id: string

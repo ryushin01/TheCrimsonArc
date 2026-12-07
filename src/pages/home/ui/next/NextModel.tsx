@@ -1,8 +1,11 @@
+// '후속 모델 예고' 구간: 가상의 후속 모델 The Scarlet Arc를 알리는 글과, 선홍색 호가 그려지는 SVG 장식입니다.
+
 import { useRef } from 'react'
 import { useInView } from '@/shared/lib/viewport'
 import { SectionHead } from '../SectionHead'
 import styles from './NextModel.module.css'
 
+// SVG 좌표계(400×400)의 가운데와 호 반지름
 const CENTER = 200
 const ARC_RADIUS = 120
 /** 호 위의 점: The Crimson Arc 문자판 상징처럼 12시에서 시계 방향으로 약 32도 */
@@ -35,9 +38,11 @@ const [BEAD_X, BEAD_Y] = polar(ARC_RADIUS, BEAD_ANGLE)
  */
 function ScarletArcMark() {
   const ref = useRef<HTMLDivElement>(null)
+  // useInView(once): 화면에 처음 들어올 때 한 번만 true가 되어 그리기 연출을 시작합니다.
   const shown = useInView(ref, { once: true, threshold: 0.4 })
   return (
     <div ref={ref} className={styles.mark} data-shown={shown}>
+      {/* 장식 SVG는 스크린 리더에서 숨깁니다(같은 뜻은 옆 글에 있습니다). */}
       <svg viewBox="0 0 400 400" aria-hidden="true">
         {TICKS.map((tick) => (
           <line
@@ -49,6 +54,7 @@ function ScarletArcMark() {
             y2={tick.y2}
           />
         ))}
+        {/* pathLength={1}: 길이를 1로 정규화해 CSS stroke-dashoffset으로 그려지는 정도를 쉽게 제어합니다. */}
         <path className={styles.track} d={ARC_PATH} />
         <path className={styles.arc} d={ARC_PATH} pathLength={1} />
         <circle className={styles.bead} cx={BEAD_X} cy={BEAD_Y} r={17} />
@@ -78,6 +84,7 @@ export function NextModel() {
           lead="The Crimson Arc A-01의 뒤를 잇는 후속 모델 The Scarlet Arc가 런칭을 준비하고 있습니다. 이름 그대로 선홍색 호를 새긴 다음 시계를 이 자리에서 가장 먼저 공개합니다."
           className={styles.head}
         />
+        {/* 진행 상태 표시: 점은 장식(aria-hidden), 글이 상태를 전합니다. */}
         <p className={styles.status}>
           <span className={styles.dot} aria-hidden="true" />
           런칭 준비 중

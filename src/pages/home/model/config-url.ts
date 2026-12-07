@@ -1,3 +1,5 @@
+// 구성기의 선택(문자판·케이스·스트랩·조명·방향)을 주소의 검색어로 읽고 쓰는 파일입니다. 주소를 복사하면 같은 조합을 다시 열 수 있습니다. 주소는 외부 입력이므로 허용된 값만 받고 나머지는 기본값으로 둡니다.
+
 import {
   CASE_IDS,
   DEFAULT_CONFIG,
@@ -12,8 +14,10 @@ export const VIEWS = ['front', 'side', 'back'] as const
 export type WatchView = (typeof VIEWS)[number]
 export const DEFAULT_VIEW: WatchView = 'front'
 
+// 주소에 담는 조합 키 네 가지
 const CONFIG_KEYS = ['dial', 'case', 'strap', 'light'] as const
 
+// 주소 값이 허용 목록에 있을 때만 쓰고, 아니면 기본값입니다(외부 입력 검증, 타입 단언 없이).
 function pick<T extends string>(
   value: string | null,
   allowed: readonly T[],
@@ -60,6 +64,7 @@ export function writeConfig(
   config: WatchConfig,
   view: WatchView,
 ): string {
+  // 기존 검색어를 복사해 시작하므로 `?debug` 같은 다른 매개변수는 그대로 남습니다.
   const params = new URLSearchParams(search)
   for (const key of CONFIG_KEYS) {
     if (config[key] === DEFAULT_CONFIG[key]) params.delete(key)

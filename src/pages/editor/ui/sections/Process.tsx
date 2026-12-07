@@ -1,3 +1,5 @@
+// '과정' 구간: 스케치에서 GIF까지 네 단계 목차(각 구간으로 가는 링크)
+
 import { useRef } from 'react'
 import { EDITOR_SECTIONS } from '@/shared/config'
 import { DisplayHeading } from '@/shared/ui/display-heading'
@@ -8,6 +10,7 @@ import styles from './Process.module.css'
 /** 3D 호가 빛줄기 속으로 멀어지는 구간. 네 기능으로 가는 목차를 겸합니다. */
 export function Process() {
   const ref = useRef<HTMLElement>(null)
+  // 이 구간에서 3D 호가 빛줄기 속으로 멀어지므로, 위치를 재 둡니다.
   useChapter('process', ref)
 
   return (

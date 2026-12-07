@@ -1,3 +1,5 @@
+// /studio/ 페이지: 픽셀 애니메이션 스튜디오 화면 전체를 조립합니다. 상태는 studio-store에, 그리기 도구는 lib/tools에, 화면 조각은 이 폴더의 컴포넌트에 나눠 두었고 여기서는 연결만 합니다.
+
 import { useCallback, useEffect, useState } from 'react'
 import { createArtwork } from '@/entities/artwork'
 import {
@@ -26,9 +28,11 @@ import { Timeline } from './Timeline'
 import { ToolPanel } from './ToolPanel'
 import { Toolbar } from './Toolbar'
 
+// 화면 낭독기 알림: 상태 저장소의 message가 바뀔 때마다 보이지 않게 읽어 줍니다.
 function Announcer() {
   const message = useStudio((state) => state.message)
   const messageId = useStudio((state) => state.messageId)
+  // 같은 문장이 이어져도 다시 읽히도록 보이지 않는 글자(영폭 공백)를 번갈아 붙입니다.
   // 같은 문장이 이어져도 다시 읽히도록 보이지 않는 글자를 번갈아 붙입니다.
   return (
     <p role="status" className="visually-hidden">
@@ -37,6 +41,7 @@ function Announcer() {
   )
 }
 
+// 상태 줄: 크기·프레임·레이어·되돌리기 단계와 '작업은 이 브라우저에만 있다'는 안내
 function StatusBar() {
   const artwork = useStudio((state) => state.artwork)
   const frameIndex = useStudio((state) =>
@@ -61,6 +66,7 @@ function StatusBar() {
   )
 }
 
+// 스튜디오 화면 본체: 가져오기 흐름과 대화상자 열림 상태를 맡습니다.
 function StudioScreen() {
   const store: StudioStore = useStudioStore()
   const [newOpen, setNewOpen] = useState(false)
@@ -71,6 +77,7 @@ function StudioScreen() {
   useHistoryShortcuts(store)
   useLeaveGuard()
 
+  // 이미지 가져오기: 'open'은 작품 전체를 바꾸고 'layer'는 새 레이어로 얹습니다. 실패하면 원인을 한국어로 보여 줍니다.
   const importFile = useCallback(
     async (file: File, mode: 'open' | 'layer', origin = '') => {
       setBusy(true)
@@ -81,6 +88,7 @@ function StudioScreen() {
           image.width !== image.originalWidth
             ? ` (원본 ${image.originalWidth}×${image.originalHeight}에서 줄임)`
             : ''
+        // 새 작품으로 열기: 되돌리기로 이전 작품을 되찾을 수 있게 replaceArtwork를 씁니다.
         if (mode === 'open') {
           store.replaceArtwork(
             importedToArtwork(image),
@@ -94,6 +102,7 @@ function StudioScreen() {
           image,
           state.activeFrameId,
         )
+        // 레이어가 한도에 닿아 못 얹으면 안내합니다.
         if (!result.layerId) {
           setError(
             '레이어가 가득 찼습니다. 레이어를 하나 지운 뒤 다시 가져와 주세요.',
@@ -113,6 +122,7 @@ function StudioScreen() {
     [store],
   )
 
+  // 홍보 페이지에서 '스튜디오에서 이어 그리기'를 눌러 넘어오면 주소에 ?open이 붙어 있습니다. 주소는 바로 지우고(새로고침 시 다시 열지 않도록) 맡겨 둔 파일을 받아 엽니다.
   // 홍보 페이지의 '스튜디오에서 이어 그리기'로 넘어온 이미지를 엽니다.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -178,6 +188,7 @@ function StudioScreen() {
   )
 }
 
+// Provider로 감싸 저장소를 만들고 화면에 나눠 줍니다.
 export function StudioPage() {
   return (
     <StudioProvider>

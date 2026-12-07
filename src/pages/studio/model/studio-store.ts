@@ -1,3 +1,6 @@
+// 스튜디오의 모든 상태와 동작을 담은 저장소입니다. Redux·Zustand 같은 라이브러리 없이 '상태 + 구독자 목록'만으로 만들고, React는 use-studio.ts의 useSyncExternalStore로 읽습니다.
+// 핵심 규칙: ① 작품(Artwork)은 바뀌지 않는 값이라 수정하지 않고 새 객체로 교체(commit) ② 교체 전 작품을 past에 쌓아 되돌리기 ③ 바뀐 안내는 message로 스크린 리더에 알림.
+
 import {
   type Artwork,
   type Layer,
@@ -16,8 +19,10 @@ import {
 } from '@/entities/artwork'
 import { LIMITS } from '@/shared/config'
 
+// 그리기 도구 종류
 export type Tool = 'pen' | 'eraser' | 'fill' | 'picker'
 
+// 스튜디오 상태 전체. 작품과 되돌리기 기록(past·future), 선택 상태, 도구 설정, 안내 문구를 한곳에 둡니다.
 export interface StudioState {
   artwork: Artwork
   past: readonly Artwork[]
@@ -39,14 +44,17 @@ export interface StudioState {
   messageId: number
 }
 
+// commit 옵션: 안내 문구와 되돌리기 묶기 키
 export interface CommitOptions {
   message?: string
   /** 같은 키로 이어지는 변경(슬라이더 끌기, 이름 입력)은 되돌리기 한 번으로 묶습니다. */
   coalesce?: string
 }
 
+// 상태가 바뀌면 부르는 구독자 함수
 type Listener = () => void
 
+// 지운 뒤에도 선택이 유효하도록, 선택한 항목이 사라졌다면 원래 자리에 가장 가까운 항목의 id를 고릅니다.
 function pickNear<T extends { id: string }>(
   list: readonly T[],
   id: string,
@@ -61,6 +69,7 @@ function pickNear<T extends { id: string }>(
   return list[index].id
 }
 
+// 저장소가 밖에 보여 주는 동작 목록(상태 읽기·구독·편집·선택·재생)
 export interface StudioStore {
   get(): StudioState
   subscribe(listener: Listener): () => void
@@ -95,12 +104,14 @@ export interface StudioStore {
   markSaved(): void
 }
 
+// 작품 하나로 저장소를 만듭니다. initial로 처음 선택·색·도구를 정할 수 있습니다.
 export function createStudioStore(
   artwork: Artwork,
   initial: Partial<
     Pick<StudioState, 'activeLayerId' | 'activeFrameId' | 'color' | 'tool'>
   > = {},
 ): StudioStore {
+  // 처음 상태: 맨 위 레이어와 첫 프레임을 고르고, 양파껍질·격자는 켜 둡니다.
   let state: StudioState = {
     artwork,
     past: [],
@@ -118,14 +129,17 @@ export function createStudioStore(
     message: '',
     messageId: 0,
   }
+  // 마지막 commit의 묶기 키. 같은 키가 이어지면 되돌리기 기록을 새로 쌓지 않습니다.
   let lastCoalesce: string | null = null
   const listeners = new Set<Listener>()
 
+  // 상태를 새 객체로 바꾸고 구독자에게 알립니다(불변 갱신).
   const set = (patch: Partial<StudioState>) => {
     state = { ...state, ...patch }
     for (const listener of listeners) listener()
   }
 
+  // 안내 문구를 상태 조각으로 만듭니다. messageId를 올려 같은 문구도 다시 읽히게 합니다.
   const withMessage = (message?: string): Partial<StudioState> =>
     message ? { message, messageId: state.messageId + 1 } : {}
 
@@ -138,6 +152,7 @@ export function createStudioStore(
       }
     },
 
+    // 작품을 새것으로 교체합니다. 같은 객체면 기록을 쌓지 않고, 묶기 키가 같으면 이전 기록에 합칩니다.
     commit(next, { message, coalesce } = {}) {
       if (next === state.artwork) {
         if (message) set(withMessage(message))
@@ -145,6 +160,7 @@ export function createStudioStore(
       }
       const merge = coalesce !== undefined && coalesce === lastCoalesce
       lastCoalesce = coalesce ?? null
+      // 되돌리기 기록은 historyDepth까지만 두어 메모리가 끝없이 늘지 않게 합니다.
       const past = merge
         ? state.past
         : [...state.past, state.artwork].slice(-LIMITS.historyDepth)
@@ -167,6 +183,7 @@ export function createStudioStore(
       })
     },
 
+    // 작품 전체를 바꿔 끼웁니다(이미지 열기 등). 재생을 멈추고 선택을 처음으로 돌립니다.
     replaceArtwork(next, message) {
       lastCoalesce = null
       set({
@@ -181,6 +198,7 @@ export function createStudioStore(
       })
     },
 
+    // 되돌리기: 기록의 마지막을 현재로 하고, 현재 작품은 '다시 하기' 쪽에 넣습니다.
     undo() {
       const previous = state.past.at(-1)
       if (!previous) {
@@ -207,6 +225,7 @@ export function createStudioStore(
       })
     },
 
+    // 다시 하기: undo의 반대 방향
     redo() {
       const next = state.future[0]
       if (!next) {
@@ -233,6 +252,7 @@ export function createStudioStore(
       })
     },
 
+    // 안내만 하고 작품은 바꾸지 않습니다.
     announce(message) {
       set(withMessage(message))
     },
@@ -243,6 +263,7 @@ export function createStudioStore(
     setColor(color) {
       set({ color })
     },
+    // 붓 크기는 1~8 정수로 자릅니다.
     setBrushSize(size) {
       set({ brushSize: Math.max(1, Math.min(8, Math.round(size))) })
     },
@@ -256,6 +277,7 @@ export function createStudioStore(
       set({ playing })
     },
 
+    // 존재하는 id일 때만 선택합니다.
     selectLayer(activeLayerId) {
       if (findLayerIndex(state.artwork, activeLayerId) !== -1)
         set({ activeLayerId })
@@ -264,6 +286,7 @@ export function createStudioStore(
       if (findFrameIndex(state.artwork, activeFrameId) !== -1)
         set({ activeFrameId })
     },
+    // 프레임을 delta만큼 넘깁니다. 나머지(%) 계산으로 끝에서 처음으로 돌아갑니다(재생에도 씁니다).
     stepFrame(delta) {
       const frames = state.artwork.frames
       const index = findFrameIndex(state.artwork, state.activeFrameId)
@@ -271,6 +294,7 @@ export function createStudioStore(
       set({ activeFrameId: frames[next].id })
     },
 
+    // 레이어 편집 동작들: 한도·마지막 하나 같은 규칙을 지키고, 결과를 commit하며 한국어 안내를 남깁니다.
     addLayer() {
       const index = findLayerIndex(state.artwork, state.activeLayerId) + 1
       const result = addLayer(state.artwork, { index })
@@ -293,6 +317,7 @@ export function createStudioStore(
       store.commit(result.artwork, { message: '레이어를 복제했습니다.' })
       set({ activeLayerId: result.layerId })
     },
+    // 마지막 레이어는 지울 수 없게 막고 안내합니다. 지운 것은 되돌리기로 되찾을 수 있습니다.
     removeLayer() {
       if (state.artwork.layers.length <= 1) {
         store.announce('마지막 레이어는 지울 수 없습니다.')
@@ -304,6 +329,7 @@ export function createStudioStore(
         message: `‘${layer.name}’ 레이어를 지웠습니다. 되돌리기로 되찾을 수 있습니다.`,
       })
     },
+    // 위/아래로 옮깁니다. 이미 끝이라 바뀐 것이 없으면 안내를 남기지 않습니다.
     moveLayer(delta) {
       const next = moveLayer(state.artwork, state.activeLayerId, delta)
       store.commit(next, {
@@ -315,10 +341,12 @@ export function createStudioStore(
               : '레이어를 아래로 옮겼습니다.',
       })
     },
+    // 이름·불투명도처럼 연속으로 바뀌는 값은 coalesce로 되돌리기 한 번에 묶습니다.
     updateLayer(layerId, patch, coalesce) {
       store.commit(updateLayer(state.artwork, layerId, patch), { coalesce })
     },
 
+    // 프레임 편집 동작들: 레이어와 같은 방식입니다.
     addFrame() {
       const result = addFrame(state.artwork, state.activeFrameId)
       if (!result.frameId) {
@@ -358,10 +386,12 @@ export function createStudioStore(
               : '프레임을 앞으로 옮겼습니다.',
       })
     },
+    // FPS는 슬라이더로 끌면 연속 변경이 되므로 'fps' 키로 묶습니다.
     setFps(fps) {
       store.commit(setFps(state.artwork, fps), { coalesce: 'fps' })
     },
 
+    // 저장했음을 표시합니다(떠날 때 확인을 끕니다).
     markSaved() {
       set({ dirty: false })
     },

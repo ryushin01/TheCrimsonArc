@@ -1,3 +1,5 @@
+// '열기' 구간의 데모: 이미지(또는 샘플 사진)를 열어 픽셀 아트로 줄여 비교하고, 결과를 스튜디오로 넘겨 이어 그립니다. 파일은 브라우저 밖으로 나가지 않습니다.
+
 import { useId, useMemo, useRef, useState } from 'react'
 import { PixelCanvas } from '@/entities/artwork'
 import { encodeGif, rgbaToPngBlob } from '@/features/export-artwork'
@@ -14,25 +16,30 @@ import { pixelate } from '../../lib/pixelate'
 import { createSamplePhoto } from '../../lib/sample-photo'
 import styles from './OpenDemo.module.css'
 
+// 픽셀 크기 선택지(긴 변)
 const SIZES = [32, 48, 64, 96] as const
 
 /** 기존 이미지를 열어 픽셀 아트로 줄여 보고, 스튜디오로 넘겨 이어 그립니다. */
 export function OpenDemo() {
+  // 열어 온 이미지, 선택한 크기·색 수, 처리 중·오류·안내 상태
   const [image, setImage] = useState<ImportedImage | null>(null)
   const [size, setSize] = useState<(typeof SIZES)[number]>(64)
   const [colors, setColors] = useState(16)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState('')
+  // 스튜디오로 넘기는 중인지: 두 번 눌러도 한 번만 넘기려는 잠금입니다(렌더와 무관해 ref).
   const handing = useRef(false)
   const groupId = useId()
   const rangeId = useId()
 
+  // useMemo: 이미지·크기·색 수가 바뀔 때만 픽셀 아트로 다시 변환합니다.
   const art = useMemo(
     () => (image ? pixelate(image, size, colors) : null),
     [image, size, colors],
   )
 
+  // 파일을 열어 256px 안으로 줄여 읽습니다. 실패하면 원인과 방법이 든 오류를 보여 줍니다.
   const open = async (file: File) => {
     setBusy(true)
     setError(null)
@@ -52,6 +59,7 @@ export function OpenDemo() {
     }
   }
 
+  // 샘플 사진을 그려 같은 흐름으로 엽니다.
   const openSample = async () => {
     try {
       await open(await createSamplePhoto())
@@ -60,6 +68,7 @@ export function OpenDemo() {
     }
   }
 
+  // 스튜디오로 넘기기: 움직이는 이미지는 GIF로, 정지 이미지는 PNG로 파일을 만들어 IndexedDB에 맡기고 /studio/?open=1로 이동합니다.
   const continueInStudio = async () => {
     if (!art || !image || handing.current) return
     handing.current = true
@@ -103,6 +112,7 @@ export function OpenDemo() {
 
   return (
     <div className={styles.demo}>
+      {/* 파일 올리기 영역(끌어다 놓기·고르기)과 샘플 버튼 */}
       <ImageDropzone onFile={open} busy={busy} error={error}>
         <Button
           variant="outline"
@@ -116,10 +126,12 @@ export function OpenDemo() {
         </Button>
       </ImageDropzone>
 
+      {/* 상태 안내(role="status") */}
       <p role="status" className={styles.status}>
         {status}
       </p>
 
+      {/* 이미지를 열면 원본과 픽셀 아트를 나란히 비교하고 조절 도구를 보여 줍니다. */}
       {image && art ? (
         <>
           <div className={styles.compare}>
@@ -158,6 +170,7 @@ export function OpenDemo() {
             </figure>
           </div>
 
+          {/* 조절: 픽셀 크기(라디오)와 색 수(슬라이더) */}
           <div className={styles.controls}>
             <fieldset className={styles.group}>
               <legend className={styles.legend}>픽셀 크기 (긴 변)</legend>
@@ -199,6 +212,7 @@ export function OpenDemo() {
             </div>
           </div>
 
+          {/* 스튜디오에서 이어 그리기 버튼 */}
           <div className={styles.actions}>
             <Button
               variant="crimson"

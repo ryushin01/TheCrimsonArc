@@ -1,3 +1,5 @@
+// 기능 소개 구간의 공통 틀: 왼쪽 설명(번호·제목·소개·요점)과 오른쪽 데모를 두 칸 격자로 놓습니다. reverse면 좌우를 바꾸고, pinned면 스크롤 동안 데모를 고정합니다.
+
 import type { ReactNode, Ref } from 'react'
 import { cx } from '@/shared/lib/classnames'
 import { DisplayHeading } from '@/shared/ui/display-heading'
@@ -31,6 +33,7 @@ export function Showcase({
   pinned = false,
   sectionRef,
 }: ShowcaseProps) {
+  // 제목 id를 섹션의 aria-labelledby가 가리켜 스크린 리더가 구역 이름을 읽습니다.
   const titleId = `${id}-title`
   return (
     <section

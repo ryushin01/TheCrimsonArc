@@ -1,3 +1,5 @@
+// 스튜디오의 저장소를 한 번 만들어 하위 컴포넌트에 나눠 주는 Provider
+
 import { type ReactNode, useState } from 'react'
 import { type Artwork, addLayer, createSampleArtwork } from '@/entities/artwork'
 import { type StudioStore, createStudioStore } from '../model/studio-store'
@@ -26,6 +28,8 @@ export function StudioProvider({
   store,
   children,
 }: StudioProviderProps) {
+  // useState의 지연 초기화: 첫 렌더 때만 저장소를 만들고 이후 렌더에서는 재사용합니다.
   const [value] = useState(() => store ?? createInitialStore(artwork))
+  // React 19에서는 Context 자체를 Provider로 쓸 수 있습니다(<Context.Provider> 불필요).
   return <StudioContext value={value}>{children}</StudioContext>
 }

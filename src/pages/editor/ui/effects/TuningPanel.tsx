@@ -1,9 +1,12 @@
+// ?debug 튜닝 패널: lil-gui(작은 디버그용 조절판)로 3D 무대의 색·재질·움직임·분위기 값을 실시간으로 바꿉니다. 패널 코드는 처음 열 때만 내려받습니다(동적 import).
+
 import type GUI from 'lil-gui'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '@/shared/ui/icon'
 import { type TuningParams, tuningStore } from '../../model/tuning'
 import styles from './TuningPanel.module.css'
 
+// 주소에 ?gui가 있으면 열린 채로 시작합니다. 주소를 읽다 오류가 나면 닫힌 채로 둡니다.
 function initiallyOpen(): boolean {
   try {
     return new URLSearchParams(window.location.search).has('gui')
@@ -17,18 +20,22 @@ function initiallyOpen(): boolean {
  * 주소에 ?gui를 붙이면 열린 채로 시작합니다.
  */
 export function TuningPanel() {
+  // 열림 상태와 패널이 담길 요소, lil-gui 인스턴스
   const [open, setOpen] = useState(initiallyOpen)
   const host = useRef<HTMLDivElement>(null)
   const gui = useRef<GUI | null>(null)
   const panelId = useId()
 
   useEffect(() => {
+    // 열렸는데 아직 만들지 않았을 때만 lil-gui를 내려받아 만듭니다. cancelled는 내려받는 도중 닫히면 만들지 않게 하는 표시입니다.
     if (!open || gui.current) return
     let cancelled = false
     void import('lil-gui').then(({ default: LilGUI }) => {
       const container = host.current
       if (cancelled || !container || gui.current) return
+      // lil-gui가 바꿀 값을 담는 객체: 처음 값은 저장소의 현재 값입니다.
       const params: TuningParams = { ...tuningStore.get() }
+      // 항목마다 값이 바뀔 때 저장소에 반영하는 함수를 만드는 도우미
       const set =
         <K extends keyof TuningParams>(key: K) =>
         (value: TuningParams[K]) =>
@@ -39,6 +46,7 @@ export function TuningPanel() {
         title: 'Arc tuning · lil-gui',
         width: 300,
       })
+      // 폴더 세 개(호·움직임·분위기)에 항목을 추가합니다. add(객체, 속성, 최소, 최대, 간격)이 슬라이더를 만듭니다.
       const arc = panel.addFolder('호 (Arc)')
       arc
         .addColor(params, 'arcColor')
@@ -106,6 +114,7 @@ export function TuningPanel() {
         .name('빛 번짐')
         .onChange(set('glow'))
 
+      // 기본값으로 되돌리기 버튼: 패널 표시와 저장소를 함께 초기화합니다.
       panel
         .add(
           {
@@ -124,6 +133,7 @@ export function TuningPanel() {
     }
   }, [open])
 
+  // 컴포넌트가 사라질 때 lil-gui를 지웁니다.
   useEffect(
     () => () => {
       gui.current?.destroy()
@@ -134,6 +144,7 @@ export function TuningPanel() {
 
   return (
     <div className={styles.tuning}>
+      {/* 패널이 들어갈 영역: 닫혀 있으면 숨깁니다(hidden). 이름(aria-label)을 붙여 스크린 리더가 구역으로 알립니다. */}
       <section
         id={panelId}
         ref={host}
@@ -141,6 +152,7 @@ export function TuningPanel() {
         aria-label="3D 튜닝 패널"
         hidden={!open}
       />
+      {/* 열기·닫기 버튼: aria-expanded로 상태를, aria-controls로 조절하는 패널을 알립니다. */}
       <button
         type="button"
         className={styles.toggle}
