@@ -1,10 +1,14 @@
+// 첫 화면 히어로 캔버스를 실제로 그리는 렌더러입니다. DOM에 의존하지 않아 메인 스레드와 Web Worker(OffscreenCanvas)에서 같은 코드로 돕니다. 두 장면: ① 자료를 받는 동안 로딩 링 ② 다 받으면 큰 제목 안을 흐르는 빛.
+
 import { fitCanvas } from '@/shared/lib/canvas'
 import { clamp, damp } from '@/shared/lib/math'
 
+// 메인의 <canvas>와 Worker의 OffscreenCanvas를 모두 받으려고 합쳐 부르는 타입 별칭
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 type Drawable = ImageBitmap | HTMLCanvasElement | OffscreenCanvas
 
+// 디버그 패널로 바꾸는 렌더 설정 세 가지
 export interface HeroSettings {
   /** 빛 덩어리가 마우스를 따라가는 빠르기 (초당 lambda) */
   follow: number
@@ -33,8 +37,10 @@ export type HeroMessage =
   | { type: 'visible'; visible: boolean }
   | { type: 'settings'; settings: HeroSettings }
 
+// Worker가 메인에 돌려주는 메시지: FPS 측정값
 export type HeroReply = { type: 'fps'; fps: number; worstMs: number }
 
+// 빛 꼬리의 점 개수와 색(공백으로 구분한 rgb 값, CSS의 `rgb(r g b / 알파)` 문법에 끼워 씁니다)
 const TRAIL = 16
 const CRIMSON = '210 51 80'
 const EMBER = '255 122 144'
@@ -58,6 +64,7 @@ export function titleLayout(width: number, height: number) {
 }
 
 // 7세그먼트 숫자: 위(a), 오른쪽 위(b), 오른쪽 아래(c), 아래(d), 왼쪽 아래(e), 왼쪽 위(f), 가운데(g)
+// 숫자 0~9마다 켜지는 막대 목록
 const DIGIT_SEGMENTS = [
   'abcdef',
   'bc',
@@ -77,6 +84,7 @@ export function percentLabel(progress: number, done: boolean): string {
   return String(value).padStart(2, '0')
 }
 
+// 완화(easing) 곡선: easeOut은 빠르게 시작해 천천히 끝나고, easeInOut은 양끝이 느립니다. 입력 t는 0~1입니다.
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
@@ -87,6 +95,7 @@ const easeInOut = (t: number) =>
  * 2. 다 받으면: 링이 퍼지며 사라지고, 마우스를 lerp로 따라가는 빛 덩어리가 큰 제목 글자 안을 유체처럼 흐릅니다.
  */
 export class HeroRenderer {
+  // 상태: 목표 진행률(target)과 화면에 보이는 진행률(shown, 부드럽게 따라감), 인트로 진행도(intro), 흐른 시간
   settings: HeroSettings = { follow: 7, viscosity: 11, glow: 1 }
   private width = 1
   private height = 1
@@ -97,13 +106,17 @@ export class HeroRenderer {
   private time = 0
   private paused = false
   private sized = false
+  // 큰 제목 이미지, 마우스 위치, 빛 꼬리의 점들
   private title: Drawable | null = null
   private readonly pointer = { x: 0, y: 0, active: false }
   private readonly trail = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0 }))
+  // fluid: 빛 덩어리를 따로 그려 두는 보조 캔버스(제목 모양으로 오려 낼 때 씁니다)
   private readonly fluid: AnyCanvas
   private readonly fluidContext: Context2D | null
+  // 화면이 멈춘 채 지난 프레임 수(쉬어도 되는지 판단)
   private still = 0
 
+  // 캔버스와 컨텍스트를 받고, 보조 캔버스는 환경에 맞게 만드는 함수를 받습니다(메인: document, Worker: OffscreenCanvas).
   constructor(
     private readonly canvas: AnyCanvas,
     private readonly context: Context2D,
@@ -113,6 +126,7 @@ export class HeroRenderer {
     this.fluidContext = this.fluid.getContext('2d') as Context2D | null
   }
 
+  // 크기와 기기 배율을 바꿉니다. 캔버스 픽셀 수를 CSS 크기 × 배율로 맞추고, 처음에는 빛 꼬리를 한가운데에 모읍니다.
   resize(width: number, height: number, dpr: number): void {
     this.width = Math.max(1, width)
     this.height = Math.max(1, height)
@@ -139,6 +153,7 @@ export class HeroRenderer {
     this.still = 0
   }
 
+  // 아래 set 함수들은 바깥에서 온 값을 저장하고 still을 0으로 돌려 '다시 그려야 함'을 알립니다.
   setProgress(progress: number, done: boolean): void {
     this.target = clamp(progress)
     this.done = done
@@ -162,6 +177,7 @@ export class HeroRenderer {
     this.still = 0
   }
 
+  // 제목 비트맵을 바꿉니다. 이전 것은 close()로 메모리를 돌려줍니다.
   setTitle(title: Drawable): void {
     if (this.title && 'close' in this.title) this.title.close()
     this.title = title
@@ -170,10 +186,12 @@ export class HeroRenderer {
 
   /** 한 프레임 나아가 그립니다. 움직임을 멈춘 채 화면이 변하지 않으면 그리지 않고 넘어갑니다. */
   frame(dt: number): void {
+    // 움직임 멈춤이면 시간이 흐르지 않습니다. damp는 목표값으로 일정 비율씩 다가가는 감쇠 보간입니다.
     this.time += this.paused ? 0 : dt
     this.shown = this.done
       ? damp(this.shown, 1, 5, dt)
       : damp(this.shown, this.target, 4, dt)
+    // 다 받았고 링이 거의 차면 인트로(링이 퍼지며 사라지고 제목이 나타남)를 진행합니다.
     if (this.done && this.shown > 0.985) {
       this.intro = clamp(this.intro + dt / (this.paused ? 0.01 : 1.1))
     }
@@ -185,6 +203,7 @@ export class HeroRenderer {
     this.draw()
   }
 
+  // 빛 꼬리를 한 프레임 움직입니다. 머리는 마우스(없으면 제목 위 8자 궤도)를 따라가고, 나머지는 앞 점을 따라가 끈적한 꼬리가 됩니다. 움직임이 있었는지 돌려줍니다.
   private moveTrail(dt: number): boolean {
     const { x: cx, y: cy } = heroCenter(this.width, this.height)
     let tx = cx
@@ -220,6 +239,7 @@ export class HeroRenderer {
     return moved > 0.05
   }
 
+  // 그리기: 로딩 링은 사라지는 중이면(intro<1) 투명도와 크기를 바꿔 그리고, 제목은 나타나는 중이면(intro>0) 그립니다.
   private draw(): void {
     const { context: ctx, width, height } = this
     ctx.globalCompositeOperation = 'source-over'
@@ -230,6 +250,7 @@ export class HeroRenderer {
     if (this.intro > 0) this.drawTitle(easeInOut(this.intro))
   }
 
+  // 로딩 링: 눈금 60개 + 크림슨 호 + 7세그먼트 %
   private drawLoader(alpha: number, scale: number): void {
     const { context: ctx, width, height } = this
     const { x, y, portrait } = heroCenter(width, height)
@@ -306,6 +327,7 @@ export class HeroRenderer {
     ctx.restore()
   }
 
+  // 7세그먼트 숫자 한 자리: 켜진 막대는 밝게 빛나고 꺼진 막대는 희미하게 보입니다.
   private drawDigit(
     digit: number,
     x: number,
@@ -317,6 +339,7 @@ export class HeroRenderer {
     const t = Math.max(2, w * 0.17)
     const half = h / 2
     const lit = DIGIT_SEGMENTS[digit] ?? ''
+    // 막대 일곱 개의 위치·크기 [x, y, 가로, 세로]
     const bars: Record<string, [number, number, number, number]> = {
       a: [x + t * 0.6, y, w - t * 1.2, t],
       b: [x + w - t, y + t * 0.6, t, half - t * 0.9],
@@ -336,6 +359,7 @@ export class HeroRenderer {
     ctx.shadowBlur = 0
   }
 
+  // 큰 제목 장면: ① 글자 밖 번짐 ② 어두운 제목 ③ 제목 모양으로 오려 낸 빛
   private drawTitle(alpha: number): void {
     const { context: ctx, width, height } = this
     const blob = Math.min(width, height) * 0.17
@@ -343,6 +367,7 @@ export class HeroRenderer {
 
     // 1. 글자 밖에도 은은하게 번지는 빛
     ctx.globalCompositeOperation = 'lighter'
+    // 'lighter' 합성: 겹칠수록 밝아지는 가산 혼합이라 빛이 쌓입니다.
     for (let i = 0; i < this.trail.length; i += 3) {
       const point = this.trail[i]!
       const radius = blob * 2.2
@@ -368,6 +393,7 @@ export class HeroRenderer {
     ctx.globalAlpha = 1
 
     // 3. 빛 덩어리를 따로 그린 뒤 제목 글자 모양으로 오려 냅니다(destination-in).
+    // destination-in 합성: 이미 그려진 것 중 새로 그리는 모양(제목 글자)과 겹치는 부분만 남깁니다. 빛 덩어리가 글자 안에서만 보이게 됩니다.
     const fluid = this.fluidContext
     if (!fluid) return
     fluid.globalCompositeOperation = 'source-over'
@@ -458,6 +484,7 @@ export function paintTitle(
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   context.font = `700 ${fontSize}px ${fontFamily}`
+  // 여러 줄이면 가운데를 기준으로 줄 간격만큼 나눠 놓습니다. 마지막 인자는 글자가 너무 넓어질 때 폭을 줄이는 최대 폭입니다.
   const top = centerY - ((lines.length - 1) * lineHeight) / 2
   lines.forEach((line, index) => {
     context.fillText(line, width / 2, top + index * lineHeight, width * 0.94)
