@@ -13,6 +13,7 @@ export async function createSamplePhoto(): Promise<File> {
     throw new Error('이 브라우저에서는 샘플 이미지를 만들 수 없습니다.')
   const horizon = 214
 
+  // 하늘: 위에서 아래로 짙은 와인색 → 크림슨 → 살구색으로 번지는 선형 그라디언트
   const sky = context.createLinearGradient(0, 0, 0, horizon)
   sky.addColorStop(0, '#1d0510')
   sky.addColorStop(0.42, '#6b0f27')
@@ -21,6 +22,7 @@ export async function createSamplePhoto(): Promise<File> {
   context.fillStyle = sky
   context.fillRect(0, 0, width, horizon)
 
+  // 해: 중심에서 바깥으로 옅어지는 원형 그라디언트(마지막 색은 투명)
   const sun = context.createRadialGradient(318, 176, 4, 318, 176, 120)
   sun.addColorStop(0, 'rgb(255 247 236 / 100%)')
   sun.addColorStop(0.18, 'rgb(255 214 186 / 95%)')
@@ -65,6 +67,7 @@ export async function createSamplePhoto(): Promise<File> {
     '#4d0d22',
   )
 
+  // 언덕 위의 크림슨 아치: 큰 반원에서 작은 반원을 빼 아치 모양을 만듭니다.
   // 언덕 위의 크림슨 아치
   context.fillStyle = '#2a0714'
   context.beginPath()
@@ -88,6 +91,7 @@ export async function createSamplePhoto(): Promise<File> {
   }
 
   // 사진처럼 보이도록 고운 잡음
+  // 고운 잡음: 고정 씨앗의 난수식이라 매번 같은 그림이 나옵니다. 값이 255를 넘거나 0 밑이면 Uint8ClampedArray가 알아서 자릅니다.
   const image = context.getImageData(0, 0, width, height)
   let seed = 99
   for (let i = 0; i < image.data.length; i += 4) {
@@ -99,6 +103,7 @@ export async function createSamplePhoto(): Promise<File> {
   }
   context.putImageData(image, 0, 0)
 
+  // 캔버스를 PNG 파일(File)로 만들어 '사용자가 고른 파일'처럼 가져오기 흐름에 넣습니다.
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/png'),
   )
