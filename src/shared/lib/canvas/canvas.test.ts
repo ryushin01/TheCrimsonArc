@@ -1,3 +1,5 @@
+// fitCanvas의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { fitCanvas, getDpr } from './canvas'
 import { type FrameScheduler, createFrameLoop } from './loop'
 

@@ -1,3 +1,5 @@
+/* 플립북 데모: 화면, 프레임 번호, 썸네일 줄, 조작 영역. */
+
 .flipbook {
   display: grid;
   gap: 16px;

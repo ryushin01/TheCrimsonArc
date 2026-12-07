@@ -1,3 +1,5 @@
+// useScrollRestoration의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RESTORE_HOLD_MS, useScrollRestoration } from './restore-scroll'

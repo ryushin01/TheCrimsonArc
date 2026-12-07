@@ -1,3 +1,5 @@
+/* 견본 라디오 묶음: 선택 모양은 data-checked로 그립니다. */
+
 .group {
   margin: 0;
   padding: 0;
@@ -61,6 +63,7 @@
   background: rgb(210 51 80 / 22%);
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .option:has(.radio:focus-visible) {
   outline: 3px solid var(--c-on-dark);
   outline-offset: 2px;

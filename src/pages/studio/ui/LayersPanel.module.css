@@ -1,3 +1,5 @@
+/* 레이어 패널: 목록, 썸네일, 보이기 토글. */
+
 .list {
   display: grid;
   gap: 4px;
@@ -55,6 +57,7 @@
 }
 
 .select:has(input:focus-visible),
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .visibility:has(input:focus-visible) {
   outline: 3px solid var(--c-studio-text);
   outline-offset: -3px;

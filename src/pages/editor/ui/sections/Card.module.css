@@ -1,3 +1,5 @@
+/* 데모를 담는 공용 카드 틀. */
+
 .card {
   position: relative;
   isolation: isolate;

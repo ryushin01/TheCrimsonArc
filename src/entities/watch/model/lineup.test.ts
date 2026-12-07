@@ -1,3 +1,5 @@
+// 인트로 라인업의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { describe, expect, it } from 'vitest'
 import { CASES, DEFAULT_CONFIG, DIALS } from './config'
 import { LINEUP, lineupImageUrl, lineupLabel } from './lineup'

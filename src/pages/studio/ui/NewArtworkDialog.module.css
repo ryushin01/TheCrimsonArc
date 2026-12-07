@@ -1,3 +1,5 @@
+/* 새로 만들기 대화상자의 입력 칸과 오류 문구. */
+
 .form {
   display: grid;
   gap: 18px;
@@ -39,6 +41,7 @@
   border-color: var(--c-crimson-light);
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .input:focus-visible {
   outline: 3px solid var(--c-studio-text);
   outline-offset: 2px;

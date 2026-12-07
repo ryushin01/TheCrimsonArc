@@ -1,3 +1,5 @@
+/* 전역 기본 스타일: 리셋, 본문 바로가기, 초점 표시, 숨김 글자(visually-hidden), 부드러운 스크롤(lenis). */
+
 *,
 *::before,
 *::after {
@@ -69,12 +71,14 @@ a {
   color: inherit;
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 :focus-visible {
   outline: 3px solid var(--c-crimson);
   outline-offset: 3px;
 }
 
 [data-theme='dark'] :focus-visible,
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .on-dark :focus-visible {
   outline-color: var(--c-on-dark);
 }
@@ -112,6 +116,7 @@ a {
 }
 
 .skip-link:focus,
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .skip-link:focus-visible {
   transform: none;
   outline: 3px solid var(--c-crimson-bright);
@@ -141,6 +146,7 @@ html.lenis body {
   overflow: clip;
 }
 
+/* 동작 줄이기: 움직임을 끄거나 줄입니다. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

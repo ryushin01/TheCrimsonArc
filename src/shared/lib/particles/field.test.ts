@@ -1,3 +1,5 @@
+// ParticleField의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { ParticleField } from './field'
 import { DEFAULT_FORCES } from './particle'
 

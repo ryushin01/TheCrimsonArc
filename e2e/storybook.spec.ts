@@ -1,3 +1,5 @@
+// 프로덕션 빌드를 실제 브라우저(Playwright)로 열어 'Storybook 스토리 접근성'을(를) 검사합니다.
+
 import { expect, test } from '@playwright/test'
 import { axeViolations, collectErrors } from './helpers'
 import { SETTLE_CSS, builtStories, storyUrl } from './stories'

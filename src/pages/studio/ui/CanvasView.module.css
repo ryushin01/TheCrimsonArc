@@ -1,3 +1,5 @@
+/* 스튜디오 그리기 화면: 무대, 캔버스 두 장, 안내 글. */
+
 .view {
   position: relative;
   display: grid;
@@ -58,6 +60,7 @@
     0 20px 50px rgb(0 0 0 / 45%);
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .surface:focus-visible {
   outline: 3px solid var(--c-studio-text);
   outline-offset: 4px;

@@ -1,3 +1,5 @@
+/* 스튜디오 전체 배치(도구·캔버스·레이어·타임라인). */
+
 .studio {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto;

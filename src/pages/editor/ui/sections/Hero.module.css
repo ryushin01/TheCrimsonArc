@@ -1,3 +1,5 @@
+/* 편집기 소개 첫 화면(히어로) 배치. */
+
 .hero {
   position: relative;
   z-index: 2;

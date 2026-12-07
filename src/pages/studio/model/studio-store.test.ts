@@ -1,3 +1,5 @@
+// 스튜디오 상태의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import { createArtwork, getCel, setCel } from '@/entities/artwork'
 import { LIMITS } from '@/shared/config'
 import { createStudioStore } from './studio-store'

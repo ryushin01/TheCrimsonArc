@@ -1,3 +1,5 @@
+/* /bench/ 성능 비교 페이지: 소개, 측정 무대, 결과 표. */
+
 .page {
   display: grid;
   gap: 32px;
@@ -94,6 +96,7 @@
   overflow-x: auto;
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .tableWrap:focus-visible {
   outline-offset: 2px;
 }

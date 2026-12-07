@@ -1,3 +1,5 @@
+// 프로덕션 빌드를 실제 브라우저(Playwright)로 열어 '성능 (3D 화면)'을(를) 검사합니다.
+
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'

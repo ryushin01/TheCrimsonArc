@@ -1,3 +1,5 @@
+/* 작은 태그(번호·막대·라벨). */
+
 .tag {
   display: inline-flex;
   align-items: stretch;

@@ -1,3 +1,5 @@
+/* 구성기 구간: 3D 무대(조명별 배경)와 선택 컨트롤 배치. */
+
 .colors {
   display: grid;
   grid-template:

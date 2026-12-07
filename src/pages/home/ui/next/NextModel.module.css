@@ -1,3 +1,5 @@
+/* 후속 모델 예고 구간: 글과 호가 그려지는 SVG. */
+
 .next {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -112,6 +114,7 @@
   opacity: 1;
 }
 
+/* 동작 줄이기: 움직임을 끄거나 줄입니다. */
 @media (prefers-reduced-motion: reduce) {
   .arc,
   .bead {

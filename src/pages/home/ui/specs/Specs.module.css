@@ -1,3 +1,5 @@
+/* 사양 구간: 정의 목록 표. */
+
 .specs {
   display: grid;
   gap: clamp(32px, 6vh, 56px);

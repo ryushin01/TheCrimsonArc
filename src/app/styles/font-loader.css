@@ -47,12 +47,14 @@
   color: var(--c-crimson-light);
 }
 
+/* font-loader-bezel 애니메이션의 키프레임 */
 @keyframes font-loader-bezel {
   to {
     rotate: 360deg;
   }
 }
 
+/* 동작 줄이기: 움직임을 끄거나 줄입니다. */
 @media (prefers-reduced-motion: reduce) {
   .font-loader__bezel {
     animation: none;

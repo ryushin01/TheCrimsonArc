@@ -286,6 +286,7 @@
     intro-copy-out 0.4s var(--ease-in-out) forwards;
 }
 
+/* intro-spin 애니메이션의 키프레임 */
 @keyframes intro-spin {
   from {
     rotate: 0deg;
@@ -296,6 +297,7 @@
   }
 }
 
+/* intro-dial-in 애니메이션의 키프레임 */
 @keyframes intro-dial-in {
   from {
     opacity: 0;
@@ -304,6 +306,7 @@
   }
 }
 
+/* intro-copy-in 애니메이션의 키프레임 */
 @keyframes intro-copy-in {
   from {
     opacity: 0;
@@ -311,6 +314,7 @@
   }
 }
 
+/* intro-copy-out 애니메이션의 키프레임 */
 @keyframes intro-copy-out {
   to {
     opacity: 0;
@@ -318,6 +322,7 @@
   }
 }
 
+/* intro-stage-out 애니메이션의 키프레임 */
 @keyframes intro-stage-out {
   to {
     transform: rotate(160deg) scale(3.4);
@@ -331,12 +336,14 @@
   }
 }
 
+/* intro-open 애니메이션의 키프레임 */
 @keyframes intro-open {
   to {
     --intro-hole: 100%;
   }
 }
 
+/* intro-sky-fade 애니메이션의 키프레임 */
 @keyframes intro-sky-fade {
   to {
     opacity: 0;

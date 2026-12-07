@@ -1,3 +1,5 @@
+// 시계 형상의 동작을 사용자가 보는 결과(역할·이름으로 찾은 요소) 기준으로 검사합니다.
+
 import type { Box3 } from 'three'
 import {
   caseOutline,

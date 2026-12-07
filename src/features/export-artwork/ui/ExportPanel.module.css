@@ -1,3 +1,5 @@
+/* 내보내기 패널: 옵션 묶음, 선택 칩(라디오), 진행 막대, 결과 미리보기와 내려받기 링크. */
+
 .panel {
   display: grid;
   gap: 20px;
@@ -74,11 +76,13 @@
   color: var(--ex-chip-on-text);
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .choice:has(input:focus-visible) {
   outline: 3px solid var(--c-crimson);
   outline-offset: 2px;
 }
 
+/* 키보드 초점 표시: 외곽선을 보여 줍니다. */
 .dark .choice:has(input:focus-visible) {
   outline-color: var(--c-studio-text);
 }
