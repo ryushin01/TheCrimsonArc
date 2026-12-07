@@ -1,9 +1,12 @@
+// 크로노그래프(스톱워치) 계산입니다. 화면·3D와 상관없는 순수 함수라 테스트하기 쉽습니다.
+// 상태를 직접 고치지 않고 매번 새 객체를 돌려줍니다(불변). Jotai atom과 React가 '바뀌었다'를 쉽게 알아챕니다.
+
 import { BEATS_PER_SECOND } from './time'
 
 /**
  * 6시 30분 적산계를 갖춘 크로노그래프의 상태.
  * 도는 중이면 since부터 흐른 시간을 elapsedMs에 더해 읽습니다.
- * 시각은 모두 performance.now() 기준(ms)입니다. 시스템 시계를 뒤로 맞춰도 잰 시간이 거꾸로 가지 않게 합니다.
+ * 시각은 모두 performance.now() 기준(ms)입니다. 시스템 시계를 뒤로 맞춰도 잰 시간이 거꾸로 가지 않게(단조 시계) 합니다.
  */
 export interface ChronoState {
   running: boolean
@@ -13,12 +16,14 @@ export interface ChronoState {
   since: number
 }
 
+// TAU = 2π, 한 바퀴의 라디안
 const TAU = Math.PI * 2
+// `60_000`: 밑줄은 자릿수 구분(60000)
 const MINUTE = 60_000
-/** 적산계가 한 바퀴 도는 시간: 30분 */
+// 적산계가 한 바퀴 도는 시간: 30분
 export const CHRONO_COUNTER_MS = 30 * MINUTE
 
-/** 지금까지 잰 시간(ms) */
+/** 지금까지 잰 시간(ms). Math.max(0, …)는 시계가 거꾸로 간 듯한 값이 와도 음수를 막습니다. */
 export function chronoElapsed(state: ChronoState, now: number): number {
   return state.running
     ? state.elapsedMs + Math.max(0, now - state.since)
@@ -56,23 +61,25 @@ export function syncedChrono(date: Date, now: number): ChronoState {
   return { running: true, elapsedMs: clockElapsed(date), since: now }
 }
 
-/** 시각 date에 멈춰 있는 크로노그래프 (움직임을 멈췄을 때의 제품 사진 시각) */
+/** 시각 date에 멈춰 있는 크로노그래프(움직임을 멈췄을 때의 제품 사진 시각) */
 export function frozenChrono(date: Date): ChronoState {
   return { running: false, elapsedMs: clockElapsed(date), since: 0 }
 }
 
+// 바늘 각도 한 쌍
 export interface ChronoAngles {
-  /** 가운데 크로노그래프 초침 (12시에서 시계 방향 라디안) */
+  /** 가운데 크로노그래프 초침(12시에서 시계 방향 라디안) */
   second: number
   /** 6시 30분 적산계 바늘 */
   counter: number
 }
 
-/** 잰 시간을 바늘 각도로. 초침은 4Hz 무브먼트처럼 1/8초씩 끊어 갑니다. */
+/** 잰 시간을 바늘 각도로. 초침은 4Hz 무브먼트처럼 1/8초씩 끊어 갑니다(Math.floor로 박자 단위로 내림). */
 export function chronoAngles(
   elapsedMs: number,
   beats = BEATS_PER_SECOND,
 ): ChronoAngles {
+  // % MINUTE로 1분 안의 시간만 남기고, × beats로 박자 수를 센 뒤 floor로 정수 박자까지만 봅니다.
   const seconds = Math.floor(((elapsedMs % MINUTE) / 1000) * beats) / beats
   return {
     second: (seconds / 60) * TAU,
@@ -85,5 +92,6 @@ export function formatChrono(elapsedMs: number): string {
   const total = Math.floor(elapsedMs / 1000) % (CHRONO_COUNTER_MS / 1000)
   const minutes = Math.floor(total / 60)
   const seconds = total % 60
+  // 분이 0이면 '초'만, 아니면 '분 초'를 씁니다(삼항 연산자).
   return minutes ? `${minutes}분 ${seconds}초` : `${seconds}초`
 }

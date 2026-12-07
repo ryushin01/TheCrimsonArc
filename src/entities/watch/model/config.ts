@@ -1,14 +1,21 @@
-/** 견본을 보여 줄 차례대로 적은 선택지 이름. 타입도 이 목록에서 만듭니다. */
+// 시계 구성기의 선택지(문자판·케이스·스트랩·조명)를 정의하는 파일입니다. 화면의 견본, 공유 주소, 3D 재질이 모두 여기 값을 읽습니다.
+
+/**
+ * 선택지 id를 견본에 보여 줄 차례대로 적은 목록. `as const`로 글자 그대로의 읽기 전용 튜플로 만들고, 타입도 이 목록에서 뽑습니다.
+ * (Object.keys(...) as 타입[]로 단언하는 대신 목록을 한 번만 적어 타입과 값이 어긋나지 않게 합니다.)
+ */
 export const DIAL_IDS = ['black', 'crimson', 'navy', 'snow'] as const
 export const CASE_IDS = ['steel', 'titanium', 'dlc'] as const
 export const STRAP_IDS = ['leather', 'crimson', 'bracelet'] as const
 export const LIGHT_IDS = ['studio', 'sunset', 'night'] as const
 
+// `(typeof DIAL_IDS)[number]`: 배열 값들의 유니온 타입('black' | 'crimson' | …)을 만듭니다.
 export type DialId = (typeof DIAL_IDS)[number]
 export type CaseId = (typeof CASE_IDS)[number]
 export type StrapId = (typeof STRAP_IDS)[number]
 export type LightId = (typeof LIGHT_IDS)[number]
 
+// 구성기가 들고 있는 조합: 네 가지 선택
 export interface WatchConfig {
   dial: DialId
   case: CaseId
@@ -16,6 +23,7 @@ export interface WatchConfig {
   light: LightId
 }
 
+// 처음 보이는 조합. Readonly로 실수로 고치지 못하게 합니다.
 export const DEFAULT_CONFIG: Readonly<WatchConfig> = {
   dial: 'black',
   case: 'steel',
@@ -23,6 +31,7 @@ export const DEFAULT_CONFIG: Readonly<WatchConfig> = {
   light: 'studio',
 }
 
+// 문자판 하나의 정의(이름, 바탕색, 인쇄색)
 export interface DialOption {
   name: string
   /** 다이얼 바탕 */
@@ -90,6 +99,7 @@ export interface LightOption {
   description: string
 }
 
+// 조명 id → 이름과 설명. Record<LightId, …>는 모든 id에 값이 있어야 한다고 TypeScript가 검사합니다.
 export const LIGHTS: Record<LightId, LightOption> = {
   studio: {
     name: '스튜디오',
@@ -102,5 +112,5 @@ export const LIGHTS: Record<LightId, LightOption> = {
 /** 베젤의 크림슨 호: 비행 구간 시간을 재는 처음 15분 */
 export const CRIMSON_ARC_MINUTES = 15
 
-/** 시계의 크림슨 호(베젤 15분 구간, 문자판 상징, 무브먼트 브리지)가 함께 쓰는 색 */
+/** 시계의 크림슨 호(베젤 15분 구간, 문자판 상징, 무브먼트 브리지)가 함께 쓰는 색(#8B0000) */
 export const ARC_COLOR = '#8b0000'
