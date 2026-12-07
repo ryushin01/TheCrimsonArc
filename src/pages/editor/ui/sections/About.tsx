@@ -1,3 +1,5 @@
+// 편집기 소개의 '무엇인가' 구간: 스크롤하면 3D 호의 조각이 펼쳐지고, 설명 카드 네 장이 차례로 나타나 SVG 지시선으로 조각을 가리킵니다.
+
 import { useRef } from 'react'
 import { useFrameLoop } from '@/shared/lib/frame-loop'
 import { useMotion } from '@/shared/lib/motion'
@@ -8,6 +10,7 @@ import { ANCHOR_COUNT, anchorStore } from '../../model/anchors'
 import { chapterProgress, useChapter } from '../../model/chapters'
 import styles from './About.module.css'
 
+// 설명 카드 내용(제목·문장). 카드 하나가 3D 호의 조각 하나(앵커)에 짝지어집니다.
 const CALLOUTS = [
   {
     label: 'Layer',
@@ -33,16 +36,20 @@ const CALLOUTS = [
 
 /** 스크롤하면 3D 호의 조각이 펼쳐지고, 주석이 차례로 나타나 조각을 지시선으로 가리킵니다. */
 export function About() {
+  // 카드·지시선·표식은 매 프레임 직접 움직이므로 ref 배열에 보관합니다(React 상태로 바꾸면 매 프레임 다시 그려 느림).
   const ref = useRef<HTMLElement>(null)
   const items = useRef<Array<HTMLLIElement | null>>([])
   const lines = useRef<Array<SVGLineElement | null>>([])
   const markers = useRef<Array<SVGRectElement | null>>([])
   const sticky = useRef<HTMLDivElement>(null)
   const { reduced } = useMotion()
+  // 넓은 화면(901px 이상)에서만 지시선 연출을 씁니다. 좁은 화면은 카드를 그냥 보여 줍니다.
   const wide = useMediaQuery('(min-width: 901px)')
+  // 화면에 들어온 동안만 프레임 루프를 돌립니다.
   const inView = useInView(ref)
   useChapter('about', ref)
 
+  // 매 프레임: 스크롤 진행도에 따라 카드를 하나씩 보이게 하고, 카드 모서리에서 3D 조각의 화면 좌표까지 지시선을 긋습니다.
   useFrameLoop(() => {
     const progress = chapterProgress('about', 'pinned')
     const box = sticky.current?.getBoundingClientRect()
@@ -51,11 +58,13 @@ export function About() {
       const line = lines.current[i]
       const marker = markers.current[i]
       if (!item || !line || !marker || !box) continue
+      // 동작 줄이기·좁은 화면에서는 처음부터 모두 보입니다.
       const visible = reduced || !wide || progress > 0.1 + i * 0.16
       item.dataset.visible = String(visible)
 
       const anchor = anchorStore.get(i)
       const rect = item.getBoundingClientRect()
+      // 앞 두 카드는 왼쪽에 있어 카드의 오른쪽 끝에서, 나머지는 왼쪽 끝에서 선이 시작합니다.
       const onLeft = i < 2
       const x1 = (onLeft ? rect.right : rect.left) - box.left
       const y1 = rect.top + 26 - box.top
@@ -83,7 +92,9 @@ export function About() {
       aria-labelledby="about-title"
       data-theme="light"
     >
+      {/* 화면에 고정(sticky)되는 무대: 지시선 SVG와 카드가 이 안에 놓입니다. */}
       <div ref={sticky} className={styles.sticky}>
+        {/* 지시선은 장식이라 스크린 리더에서 숨깁니다. 같은 내용이 아래 카드 글에 있습니다. */}
         <svg className={styles.lines} aria-hidden="true">
           {CALLOUTS.map((callout, index) => (
             <g key={callout.label}>
@@ -121,6 +132,7 @@ export function About() {
           </p>
         </div>
 
+        {/* 설명 카드 목록(<ol>): 글은 처음부터 문서에 있어 보조기기가 읽을 수 있고, 보이는 효과만 data-visible로 켭니다. */}
         <ol className={styles.callouts}>
           {CALLOUTS.map((callout, index) => (
             <li

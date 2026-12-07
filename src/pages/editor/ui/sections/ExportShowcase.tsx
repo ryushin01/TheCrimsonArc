@@ -1,9 +1,12 @@
+// '내보내기' 구간: 설명과, 브라우저 안에서 실제 GIF를 만들어 보는 ExportPanel 데모
+
 import { ExportPanel } from '@/features/export-artwork'
 import { getSampleArtwork } from '../../lib/sample'
 import styles from './Card.module.css'
 import { Showcase } from './Showcase'
 
 export function ExportShowcase() {
+  // Showcase는 설명(점 목록)과 데모를 나란히 놓는 공통 틀입니다. demo에 실제 동작하는 패널을 넣습니다.
   return (
     <Showcase
       id="export"

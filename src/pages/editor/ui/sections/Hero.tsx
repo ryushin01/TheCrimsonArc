@@ -1,3 +1,5 @@
+// 편집기 소개의 첫 화면(히어로): 제목과 소개, '스튜디오 열기'·'둘러보기' 링크
+
 import { useRef } from 'react'
 import { ROUTES } from '@/shared/config'
 import { ButtonLink } from '@/shared/ui/button'
@@ -8,6 +10,7 @@ import styles from './Hero.module.css'
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
+  // 이 구간의 위치를 재 둡니다(3D 무대가 스크롤에 맞춰 움직이는 기준).
   useChapter('hero', ref)
 
   return (

@@ -1,8 +1,11 @@
+// '사양' 구간: 스튜디오가 실제로 하는 일만 카드 여섯 장으로 정리합니다(어두운 바탕).
+
 import { DisplayHeading } from '@/shared/ui/display-heading'
 import { Icon, type IconName } from '@/shared/ui/icon'
 import { Tag } from '@/shared/ui/tag'
 import styles from './Specs.module.css'
 
+// 카드 내용(아이콘·제목·설명). 데이터로 두고 map으로 그립니다.
 const SPECS: ReadonlyArray<{ icon: IconName; title: string; text: string }> = [
   {
     icon: 'layers',
@@ -63,6 +66,7 @@ export function Specs() {
         <ul className={styles.cards}>
           {SPECS.map((spec, index) => (
             <li key={spec.title} className={styles.card}>
+              {/* 카드 위 번호와 아이콘은 장식이라 스크린 리더에서 숨깁니다(제목이 같은 정보를 전달). */}
               <p className={styles.cardTop} aria-hidden="true">
                 <Icon name={spec.icon} size={20} />0{index + 1}
               </p>

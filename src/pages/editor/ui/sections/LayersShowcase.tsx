@@ -1,3 +1,5 @@
+// '레이어' 구간: 설명과, 레이어를 켜고 끄는 LayerStack 데모
+
 import { LayerStack } from './LayerStack'
 import { Showcase } from './Showcase'
 
