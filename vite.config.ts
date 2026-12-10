@@ -51,6 +51,7 @@ export function preloadKoreanFont(): Plugin {
  * frame-ancestors는 넣지 못합니다. 개발 서버는 HMR 때문에 넣지 않습니다.
  * - 스크립트·워커(히어로 캔버스, GIF 인코딩)는 같은 출처만, 인라인 스크립트·eval 금지
  * - 인라인 style 속성(React·lil-gui), 내보내기 미리보기의 blob: 주소, AVIF 지원 확인용 data: 그림은 허용
+ * - lil-gui CSS가 아이콘 글꼴을 data: 주소로 싣고 있어 글꼴만 data:를 더 허용
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -59,7 +60,7 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
-  "font-src 'self'",
+  "font-src 'self' data:",
   "connect-src 'self' data: blob:",
   "manifest-src 'self'",
   "object-src 'none'",
