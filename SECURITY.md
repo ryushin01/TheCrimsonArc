@@ -20,7 +20,7 @@ The Crimson Arc는 서버·로그인·사용자 데이터가 없는 정적 웹 �
 - 실행 중 바깥 API·CDN·분석 도구를 부르지 않습니다. 글꼴·이미지·모델이 모두 사이트 안 파일이고, 오프라인 E2E(`e2e/offline.spec.ts`)가 바깥 요청 0건을 확인합니다.
 - 구성기 조합 공유 주소(`?dial=…` 등)와 스튜디오로 가져오는 이미지, 저장값은 검사한 뒤 씁니다.
 - `ryushin01.github.io`를 다른 프로젝트와 함께 쓰므로 브라우저 저장소 키는 `crimson-arc:`로 시작하고 IndexedDB 이름은 `crimson-arc`입니다. IndexedDB에는 Blob 대신 ArrayBuffer를 저장합니다.
-- GitHub Pages는 응답 헤더를 바꿀 수 없어 서버 쪽 보안 헤더(CSP 등)는 붙이지 못합니다.
+- GitHub Pages는 응답 헤더를 바꿀 수 없어, 콘텐츠 보안 정책(CSP)은 프로덕션 빌드가 모든 HTML에 `<meta http-equiv="Content-Security-Policy">`로 넣습니다(`vite.config.ts`의 `CONTENT_SECURITY_POLICY`, 1.2.1). `frame-ancestors`·`X-Frame-Options` 같은 헤더 전용 항목은 여전히 붙이지 못합니다. Storybook은 따로 빌드해 넣지 않습니다.
 
 ## 서비스 워커
 
