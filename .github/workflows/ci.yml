@@ -209,3 +209,14 @@ jobs:
           include-hidden-files: true
           path: lhci-report/
           retention-days: 7
+
+  # main 보호 규칙의 필수 검사로 거는 잡입니다. 문서만 바뀐 PR은 빌드 뒤 잡을 건너뛰므로 건너뜀도 통과로 봅니다.
+  check:
+    name: check
+    needs: [changes, static, build, e2e, visual, lighthouse]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'
