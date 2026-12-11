@@ -46,6 +46,45 @@ export function preloadKoreanFont(): Plugin {
   return { name: 'preload-korean-font', transformIndexHtml: () => tags }
 }
 
+/**
+ * 프로덕션 빌드의 모든 HTML에 콘텐츠 보안 정책(CSP)을 meta로 넣습니다. GitHub Pages는 응답 헤더를 바꿀 수 없어
+ * frame-ancestors는 넣지 못합니다. 개발 서버는 HMR 때문에 넣지 않습니다.
+ * - 스크립트·워커(히어로 캔버스, GIF 인코딩)는 같은 출처만, 인라인 스크립트·eval 금지
+ * - 인라인 style 속성(React·lil-gui), 내보내기 미리보기의 blob: 주소, AVIF 지원 확인용 data: 그림은 허용
+ * - lil-gui CSS가 아이콘 글꼴을 data: 주소로 싣고 있어 글꼴만 data:를 더 허용
+ */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "worker-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ')
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'crimson-csp',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: CONTENT_SECURITY_POLICY,
+        },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
+}
+
 /** 서비스 워커가 미리 받지 않는 것: Storybook, 처음부터 다 받지 않는 시퀀스·라인업 이미지, 공유 이미지 */
 const NOT_PRECACHED = [
   /\.txt$/,
@@ -102,7 +141,12 @@ export function serviceWorker(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [react(), preloadKoreanFont(), serviceWorker()],
+  plugins: [
+    react(),
+    preloadKoreanFont(),
+    serviceWorker(),
+    contentSecurityPolicy(),
+  ],
   resolve: { tsconfigPaths: true },
   build: {
     target: 'es2022',
