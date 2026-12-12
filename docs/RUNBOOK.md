@@ -38,11 +38,11 @@
 
 ### 새로고침·뒤로 가기에서 스크롤 위치가 어긋남
 
-- `useScrollRestoration`(`shared/lib/scroll`)이 맡습니다. 동작과 WebKit 차이는 [개발 가이드](development.md#구간-주소와-스크롤-위치)에 있습니다.
+- `useScrollRestoration`(`shared/lib/scroll`)이 맡습니다. 동작과 WebKit 차이는 [개발 가이드](DEVELOPMENT.md#구간-주소와-스크롤-위치)에 있습니다.
 
 ### 화면 비교(test:visual)가 CI에서만 실패
 
-- 기준 이미지는 Linux Playwright 컨테이너 결과물입니다. 화면을 의도해서 바꿨다면 `pnpm test:visual --update-snapshots`로 다시 만들거나, CI 실패 아티팩트 `visual-report`의 `e2e/__screenshots__`를 받아 커밋합니다([개발 가이드](development.md#품질-검사)).
+- 기준 이미지는 Linux Playwright 컨테이너 결과물입니다. 화면을 의도해서 바꿨다면 `pnpm test:visual --update-snapshots`로 다시 만들거나, CI 실패 아티팩트 `visual-report`의 `e2e/__screenshots__`를 받아 커밋합니다([개발 가이드](DEVELOPMENT.md#품질-검사)).
 
 ## 사후 분석
 
