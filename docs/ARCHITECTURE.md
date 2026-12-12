@@ -37,7 +37,7 @@
 
 ## 배포 구조
 
-GitHub Pages에 `main` 푸시마다 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md)와 [개발 가이드](development.md#배포).
+GitHub Pages에 `main` 푸시마다 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md)와 [개발 가이드](DEVELOPMENT.md#배포).
 
 ## 결정 기록
 

@@ -26,6 +26,6 @@
 
 ## 5. 트레이드오프
 
-- 캔버스·3D 내용은 접근성 트리에 없으므로 `role="img"` 이름이나 `aria-hidden` + 같은 내용의 본문을 함께 둬야 합니다([docs/development.md](../development.md#접근성-wai-aria-12--kwcag-22)).
+- 캔버스·3D 내용은 접근성 트리에 없으므로 `role="img"` 이름이나 `aria-hidden` + 같은 내용의 본문을 함께 둬야 합니다([docs/DEVELOPMENT.md](../DEVELOPMENT.md#접근성-wai-aria-12--kwcag-22)).
 - GitHub Pages는 응답 헤더를 바꿀 수 없어 보안 헤더를 붙이지 못하고, 하위 경로(`/TheCrimsonArc/`)라 모든 주소를 `BASE_URL` 기준으로 만들어야 합니다.
 - CI의 헤드리스 Chromium은 소프트웨어 WebGL(SwiftShader)이라 3D 프레임·Lighthouse 성능 점수는 경고만 걸 수 있습니다.

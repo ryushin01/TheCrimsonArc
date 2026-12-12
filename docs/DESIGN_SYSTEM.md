@@ -24,4 +24,4 @@
 
 `button`, `dialog`, `display-heading`, `error-boundary`, `icon`, `logo`, `tag`. `error-boundary`를 뺀 컴포넌트 옆에 Storybook 스토리(addon-a11y)가 있고 `e2e/storybook.spec.ts`가 모든 스토리를 axe로 검사합니다.
 
-접근성 기준은 [개발 가이드](development.md#접근성-wai-aria-12--kwcag-22)에 있습니다.
+접근성 기준은 [개발 가이드](DEVELOPMENT.md#접근성-wai-aria-12--kwcag-22)에 있습니다.
