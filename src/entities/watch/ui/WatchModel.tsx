@@ -8,8 +8,12 @@ import {
   useEffectEvent,
   useMemo,
   useRef,
+  useState,
 } from 'react'
 import type { BufferGeometry, Group } from 'three'
+import { CUSTOM_MODEL } from '../model/custom-model-files'
+import { loadCustomModel } from '../lib/load-custom-model'
+import { CustomWatchModel } from './CustomWatchModel'
 import { useFontsReady } from '@/shared/lib/fonts'
 import { stepDelta } from '@/shared/lib/math'
 import type { WatchConfig } from '../model/config'
@@ -148,13 +152,57 @@ function Part({
   )
 }
 
+/**
+ * 3D 시계. 모델 폴더(models)에 glTF가 있으면 그 모델을,
+ * 없거나 불러오지 못하면 코드로 만든 기본 시계를 그립니다.
+ */
+export function WatchModel(props: WatchModelProps) {
+  // undefined: 불러오는 중, null: 모델 없음·실패(기본 시계)
+  const [custom, setCustom] = useState<Group | null | undefined>(
+    CUSTOM_MODEL ? undefined : null,
+  )
+  useEffect(() => {
+    if (!CUSTOM_MODEL) return
+    const source = CUSTOM_MODEL
+    let alive = true
+    loadCustomModel(source).then(
+      (model) => {
+        if (alive) setCustom(model)
+      },
+      (error: unknown) => {
+        // 망가진 모델·빠진 자료는 알리고 기본 시계로 돌아갑니다.
+        console.warn(
+          `[watch] ${source.name}을 불러오지 못해 기본 시계를 씁니다.`,
+          error,
+        )
+        if (alive) setCustom(null)
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+  // 불러오는 동안은 그리지 않습니다(기본 시계가 잠깐 보였다 바뀌거나, 렌더가 기본 시계를 찍지 않도록).
+  if (custom === undefined) return null
+  if (custom === null) return <ProceduralWatchModel {...props} />
+  return (
+    <CustomWatchModel
+      model={custom}
+      scale={WATCH_SCALE}
+      time={props.time}
+      chrono={props.chrono}
+      onReady={props.onReady}
+    />
+  )
+}
+
 // 가상의 기계식 파일럿 워치 The Crimson Arc.
 /**
  * 가상의 기계식 파일럿 워치 The Crimson Arc.
  * 41mm 비드블라스트 케이스, 3시 양파 크라운과 2·4시 푸셔, 첫 15분이 크림슨인 회전 베젤,
  * 12시 삼각형의 Type A 문자판, 6시 크로노그래프 적산계(윗선에 크림슨 호), 야광 소드 핸즈.
  */
-export function WatchModel({
+function ProceduralWatchModel({
   config,
   explode = 0,
   time = 'live',
