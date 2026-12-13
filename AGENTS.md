@@ -16,6 +16,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
   - `widgets`: 머리글·바닥글. `features`: `export-artwork`, `import-image`. `entities`: `watch`, `artwork`. `shared`: `lib`·`ui`·`config`.
   - `pnpm lint:fsd`(Steiger)가 층 규칙, 공개 API(`index.ts`), 슬라이스 간 import를 검사합니다.
 - `package.json`의 `sideEffects`에는 CSS와 `src/app`만 둡니다(쓰지 않는 3D 모델이 번들에서 빠지도록).
+- 3D 시계는 `models/`에 glTF를 넣으면 바뀝니다(없으면 코드로 만든 기본 시계). 규칙은 `docs/3D_MODELS.md`.
 - 주소는 `import.meta.env.BASE_URL` 기준으로 만듭니다(`shared/config`의 `ROUTES`, `sequenceFrameUrl`). 하위 경로 배포에서도 맞아야 합니다.
 
 ## 3. 설치·개발 명령

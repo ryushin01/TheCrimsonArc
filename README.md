@@ -1,7 +1,7 @@
 # The Crimson Arc - Canvas 파일럿 워치 브랜드 쇼케이스
 
 [![CI](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.2.1-8b0000)
+![version](https://img.shields.io/badge/version-1.3.0-8b0000)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 세계 최초의 특수합금 무브먼트 애쉬 코어(Ash Core)를 품은 가상의 기계식 파일럿 워치 **The Crimson Arc A-01**을 소개하는 스크롤·마우스 반응형 브랜드 쇼케이스입니다. 열두 조합이 공전하는 조디악 다이얼 인트로, 로딩과 빛나는 제목, 360도 회전·분해 이미지 시퀀스, 수천 개의 입자, 색을 바꾸는 3D 구성기를 HTML5 Canvas로 그렸습니다.
@@ -127,17 +127,18 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 
 ## 문서
 
-| 문서                                   | 내용                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| [개발 가이드](docs/DEVELOPMENT.md)     | 페이지 구성, 구간별 렌더러, 시계 모델과 시퀀스 생성, 접근성, 테스트, 배포 |
-| [Canvas 렌더링 노트](docs/canvas.md)   | 왜 Canvas인가, 방식별 성능 비교, DPR·OffscreenCanvas·루프 문제 해결       |
-| [아키텍처](docs/ARCHITECTURE.md)       | 구성, 계층, 렌더링, 저장소, 결정 기록(ADR)                                |
-| [디자인 시스템](docs/DESIGN_SYSTEM.md) | 색·글꼴·모양 토큰, 공용 컴포넌트                                          |
-| [배포](docs/DEPLOYMENT.md)             | 환경, 배포 전 점검, 되돌리기                                              |
-| [운영 런북](docs/RUNBOOK.md)           | 확인할 곳, 문제별 조치                                                    |
-| [보안 정책](SECURITY.md)               | 제보 방법, 비밀값, 외부 입력·저장소                                       |
-| [로드맵](ROADMAP.md)                   | 버전별 흐름과 다음 후보                                                   |
-| [버전 기록](CHANGELOG.md)              | 버전별 변경 내용                                                          |
+| 문서                                     | 내용                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| [개발 가이드](docs/DEVELOPMENT.md)       | 페이지 구성, 구간별 렌더러, 시계 모델과 시퀀스 생성, 접근성, 테스트, 배포 |
+| [Canvas 렌더링 노트](docs/canvas.md)     | 왜 Canvas인가, 방식별 성능 비교, DPR·OffscreenCanvas·루프 문제 해결       |
+| [3D 시계 모델 바꾸기](docs/3D_MODELS.md) | glTF를 폴더에 넣어 시계 모델 바꾸기, 방향·크기·압축·출처 기록             |
+| [아키텍처](docs/ARCHITECTURE.md)         | 구성, 계층, 렌더링, 저장소, 결정 기록(ADR)                                |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)   | 색·글꼴·모양 토큰, 공용 컴포넌트                                          |
+| [배포](docs/DEPLOYMENT.md)               | 환경, 배포 전 점검, 되돌리기                                              |
+| [운영 런북](docs/RUNBOOK.md)             | 확인할 곳, 문제별 조치                                                    |
+| [보안 정책](SECURITY.md)                 | 제보 방법, 비밀값, 외부 입력·저장소                                       |
+| [로드맵](ROADMAP.md)                     | 버전별 흐름과 다음 후보                                                   |
+| [버전 기록](CHANGELOG.md)                | 버전별 변경 내용                                                          |
 
 ## 웹 폰트
 
@@ -165,4 +166,4 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 | lil-gui (디버그 패널)                                             | George Michael Brower              | MIT                                  | [lil-gui](https://github.com/georgealways/lil-gui)                                                                      |
 | sharp (시퀀스 이미지 변환)                                        | Lovell Fuller                      | Apache-2.0                           | [sharp](https://github.com/lovell/sharp)                                                                                |
 
-로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 한글 제목·본문은 위 표의 에스코어드림이고, 인트로 영문만 Zen Dots입니다. 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.
+로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 받은 glTF 모델로 시계를 바꾸면 위 표에 그 모델의 저작자·라이선스·원본을 더합니다([3D 시계 모델 바꾸기](docs/3D_MODELS.md)). 한글 제목·본문은 위 표의 에스코어드림이고, 인트로 영문만 Zen Dots입니다. 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.

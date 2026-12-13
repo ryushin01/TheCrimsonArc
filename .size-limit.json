@@ -7,10 +7,18 @@
       "!dist/assets/ArcStage-*.js",
       "!dist/assets/WatchStage-*.js",
       "!dist/assets/lil-gui*.js",
-      "!dist/assets/*.worker-*.js"
+      "!dist/assets/*.worker-*.js",
+      "!dist/assets/GLTFLoader-*.js",
+      "!dist/assets/meshopt_decoder*.js"
     ],
     "gzip": true,
     "limit": "155 kB"
+  },
+  {
+    "name": "glTF 로더 (모델 폴더에 모델을 넣었을 때만 받음)",
+    "path": ["dist/assets/GLTFLoader-*.js", "dist/assets/meshopt_decoder*.js"],
+    "gzip": true,
+    "limit": "25 kB"
   },
   {
     "name": "3D (three.js · R3F · drei, 구성기·편집기 무대에 다가가면 받음)",
