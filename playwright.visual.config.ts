@@ -8,7 +8,8 @@ import base from './playwright.config'
  * - 로컬: pnpm test:visual (macOS 등은 Docker로 돌림, 기준 이미지 다시 만들기: pnpm test:visual --update-snapshots)
  * WebGL·캔버스는 가리고, 동작 줄이기·고정 시각·애니메이션 끄기로 움직임을 멈춥니다.
  */
-const PORT = 4792
+// 다른 서버와 겹치면 VISUAL_PORT로 바꿉니다.
+const PORT = Number(process.env.VISUAL_PORT ?? 4792)
 
 export default defineConfig({
   ...base,

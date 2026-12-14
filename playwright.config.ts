@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// 다른 프로젝트의 미리보기 서버와 겹치지 않는 포트를 씁니다.
-const PORT = 4791
+// 다른 프로젝트의 미리보기 서버와 겹치지 않는 포트를 씁니다. 그래도 겹치면 E2E_PORT로 바꿉니다.
+const PORT = Number(process.env.E2E_PORT ?? 4791)
 
 /**
  * Chromium 데스크톱에서만 의미 있는 검사(스토리 접근성, 성능)와 Chromium에서만 도는 검사(상태 접근성)는
