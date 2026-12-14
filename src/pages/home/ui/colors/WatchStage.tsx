@@ -83,7 +83,6 @@ export function WatchRig({
     )
     if (!paused) elapsed.current += dt
     // 저절로 흔들리는 연출은 움직임을 멈추면 쉬고, 마우스 기울기는 사용자가 움직일 때만 따라갑니다.
-    // 저절로 흔들리는 연출은 움직임을 멈추면 쉬고, 마우스 기울기는 사용자가 움직일 때만 따라갑니다.
     const sway = paused ? 0 : Math.sin(elapsed.current * 0.5) * 0.16
     const pointer = pointerStore.get()
     const goalY =
