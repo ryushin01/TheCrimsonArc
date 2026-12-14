@@ -30,7 +30,7 @@ pnpm install
 pnpm dev   # http://localhost:5173 (/editor/, /studio/, /bench/)
 ```
 
-- 환경 변수(이름만): `BASE_PATH`(하위 경로 빌드, 배포는 `/TheCrimsonArc/`).
+- 환경 변수(이름만): `BASE_PATH`(하위 경로 빌드, 배포는 `/TheCrimsonArc/`), `E2E_PORT`·`VISUAL_PORT`(E2E·화면 비교 미리보기 서버 포트, 기본 4791·4792, 다른 서버와 겹치면 바꿈).
 - 자료 명령: `pnpm sequence`(시계 이미지 시퀀스 192장), `pnpm lineup`(인트로 다이얼 열두 조합), `pnpm screenshots`(`build:all` 뒤 `pnpm preview`를 띄우고 다른 터미널에서, README 화면·공유 이미지).
 
 ## 4. 검사·테스트 명령

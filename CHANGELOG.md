@@ -1,5 +1,15 @@
 # 버전 기록
 
+## 1.3.1 (2026-12-14)
+
+고도화 검수에서 나온 테스트 경고와 설정을 고쳤습니다. 화면과 동작은 그대로입니다.
+
+- 단위 테스트의 `[THREE_CJS_DEPRECATED] require("three")` 경고 13건을 없앰. React Three Fiber·drei·test-renderer와 drei가 부르는 maath·troika를 ESM 판으로 풀어 브라우저와 같은 파일로 검사함(`vitest.config.ts`의 별칭·`mainFields`·`server.deps.inline`)
+- 단위 테스트를 `vmThreads` 풀로 돌려 파일마다 jsdom을 새로 만들지 않음. `pnpm test` 30.9초 → 4.1초(한가할 때), 같은 부하에서 나란히 재면 23.2초 → 14.6초. jsdom에 없는 `performance.getEntriesByType`은 테스트 준비 파일에서 채움
+- E2E·화면 비교 미리보기 서버 포트를 `E2E_PORT`·`VISUAL_PORT`로 바꿀 수 있음(기본 4791·4792 그대로)
+- 구성기 무대의 겹친 주석 한 줄 정리
+- 측정 기록: 구성기 3D는 프레임당 draw call 55회·60fps·텍스처 20장으로 줄일 중복이 없어 그대로 둠(헤드리스 Chromium 1440×900)
+
 ## 1.3.0 (2026-12-13)
 
 glTF 모델을 폴더에 넣으면 3D 시계가 그 모델로 바뀝니다. 폴더가 비어 있으면 화면·용량은 그대로입니다.
