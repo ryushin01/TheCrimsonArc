@@ -1,11 +1,16 @@
 // README 화면(docs/images/*.jpg)과 공유 이미지(public/og.jpg, og-editor.jpg), 홈 화면 아이콘을 만듭니다.
 // 먼저 프로덕션 빌드를 띄워 두세요: pnpm build:all && pnpm preview
 // 사용: BASE_URL=http://localhost:4173 pnpm screenshots
+//       일부만: ONLY=intro,home BASE_URL=... pnpm screenshots
+//       (og, og-editor, icon, home-loading, intro, home, debug, bench, editor, mobile, storybook)
 import { readFileSync } from 'node:fs'
 import { rename, rm } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4173'
+const ONLY = process.env.ONLY?.split(',').map((name) => name.trim())
+/** 찍을 묶음인지 (ONLY가 없으면 모두) */
+const want = (name) => !ONLY || ONLY.includes(name)
 const browser = await chromium.launch({
   args: [
     '--use-angle=swiftshader',
@@ -35,7 +40,14 @@ async function open(path, viewport, options = {}) {
 }
 
 async function shot(page, file, options = {}) {
-  await page.screenshot({ path: file, type: 'jpeg', quality: 82, ...options })
+  // 소프트웨어 렌더링이라 기계가 바쁘면 한 장에 30초(기본 제한)를 넘기기도 함
+  await page.screenshot({
+    path: file,
+    type: 'jpeg',
+    quality: 82,
+    timeout: 120_000,
+    ...options,
+  })
   console.log('저장', file)
 }
 
@@ -43,7 +55,7 @@ async function shot(page, file, options = {}) {
 async function waitForHome(page) {
   await page
     .getByRole('progressbar', { name: '제품 이미지 불러오기' })
-    .waitFor({ state: 'detached', timeout: 30_000 })
+    .waitFor({ state: 'detached', timeout: 120_000 })
   await page.waitForTimeout(2200)
 }
 
@@ -85,7 +97,7 @@ async function waitForIntroSettled(page) {
 async function waitForMovementCaption(page) {
   await page
     .locator('#anatomy li[data-active="true"]', { hasText: 'Ash Core' })
-    .waitFor({ timeout: 30_000 })
+    .waitFor({ timeout: 120_000 })
   await page.waitForTimeout(800)
 }
 
@@ -97,7 +109,7 @@ async function sweep(page, from, to) {
 }
 
 // 공유 이미지 (1200×630): 첫 화면 큰 제목
-{
+if (want('og')) {
   const { page, context } = await open('/', { width: 1200, height: 630 })
   await waitForHome(page)
   await sweep(page, [300, 220], [560, 250])
@@ -106,17 +118,17 @@ async function sweep(page, from, to) {
 }
 
 // 편집기 소개 페이지 공유 이미지 (1200×630)
-{
+if (want('og-editor')) {
   const { page, context } = await open('/editor/', { width: 1200, height: 630 })
   await page.mouse.move(840, 260)
-  await page.locator('canvas[data-engine]').waitFor({ timeout: 30_000 })
+  await page.locator('canvas[data-engine]').waitFor({ timeout: 120_000 })
   await page.waitForTimeout(2500)
   await shot(page, 'public/og-editor.jpg')
   await context.close()
 }
 
 // 홈 화면 아이콘 (180×180 PNG)
-{
+if (want('icon')) {
   const { page, context } = await open('/404.html', { width: 180, height: 180 })
   const svg = readFileSync('public/favicon.svg', 'utf8')
   await page.setContent(
@@ -129,7 +141,7 @@ async function sweep(page, from, to) {
 }
 
 // 데스크톱 첫 화면: 로딩 중 (프레임 응답을 늦춰 진행률이 차오르는 중간을 찍습니다)
-{
+if (want('home-loading')) {
   const { page, context } = await open(
     '/',
     { width: 1440, height: 900 },
@@ -153,17 +165,24 @@ async function sweep(page, from, to) {
 }
 
 // 첫 화면 인트로(조디악 다이얼): 열두 조합이 다 나타난 뒤, 그리고 들어가며 다이얼이 돌고 가운데가 열리는 중간
-{
+if (want('intro')) {
   const { page, context } = await open('/?intro=1', {
     width: 1440,
     height: 900,
   })
   try {
     const dialog = page.getByRole('dialog', { name: 'The Crimson Arc' })
-    await dialog.waitFor({ timeout: 30_000 })
+    await dialog.waitFor({ timeout: 120_000 })
     await waitForIntroSettled(page)
     // 끝없이 도는 다이얼·궤도는 처음 자리(12시에 기본 조합)로 두고 찍습니다. 돌고 있는 채로는 소프트웨어 렌더링에서 캡처가 멈춥니다.
     await shot(page, 'docs/images/intro.jpg', { animations: 'disabled' })
+    // 닫기 타이머(1.5초, INTRO_ENTER_MS)를 걸지 못하게 해 둡니다. 기계가 바쁘면 연출을 멈춰 찍기 전에
+    // 타이머가 먼저 끝나 인트로가 닫혔습니다(촬영 때만, 앱 동작은 그대로).
+    await page.evaluate(() => {
+      const realSetTimeout = window.setTimeout
+      window.setTimeout = (handler, delay, ...rest) =>
+        delay === 1500 ? 0 : realSetTimeout(handler, delay, ...rest)
+    })
     await dialog.getByRole('button', { name: '입장하기' }).click()
     await page.waitForFunction(
       () => document.querySelector('dialog')?.dataset.phase === 'entering',
@@ -172,7 +191,7 @@ async function sweep(page, from, to) {
     await page.evaluate(() => {
       for (const animation of document.getAnimations()) {
         if (
-          /intro-(stage-out|open|copy-out|fade-out)/.test(
+          /intro-(stage-out|open|sky-fade|copy-out|fade-out)/.test(
             animation.animationName,
           )
         ) {
@@ -182,17 +201,22 @@ async function sweep(page, from, to) {
       }
     })
     await page.waitForTimeout(400)
-    // 닫기 타이머(1.5초)는 멈추지 않으므로, 임시 파일에 찍고 찍기 전후 모두 인트로가 열려 있을 때만 바꿔 넣습니다.
+    // 그래도 닫혔다면 알 수 있게, 임시 파일에 찍고 찍기 전후 모두 인트로가 열려 있을 때만 바꿔 넣습니다.
     // (닫힌 뒤 찍히면 첫 화면이 찍혀 README 이미지를 덮어쓰게 됩니다.)
     const file = 'docs/images/intro-enter.jpg'
     const temp = 'docs/images/.intro-enter.tmp.jpg'
     const isOpen = () =>
       page.evaluate(() => Boolean(document.querySelector('dialog')?.open))
     const closed = new Error(
-      `${file}를 찍는 동안 인트로가 닫혔습니다. 부하가 적을 때 다시 실행하세요.`,
+      `${file}를 찍는 동안 인트로가 닫혔습니다. 닫기 타이머 시간(INTRO_ENTER_MS)이 바뀌었는지 확인하세요.`,
     )
     if (!(await isOpen())) throw closed
-    await page.screenshot({ path: temp, type: 'jpeg', quality: 82 })
+    await page.screenshot({
+      path: temp,
+      type: 'jpeg',
+      quality: 82,
+      timeout: 120_000,
+    })
     if (!(await isOpen())) {
       await rm(temp, { force: true })
       throw closed
@@ -205,7 +229,7 @@ async function sweep(page, from, to) {
 }
 
 // 데스크톱 쇼케이스
-{
+if (want('home')) {
   const { page, context } = await open('/', { width: 1440, height: 900 })
   await waitForHome(page)
   await sweep(page, [420, 330], [700, 380])
@@ -236,17 +260,23 @@ async function sweep(page, from, to) {
   await shot(page, 'docs/images/details-80k.jpg')
 
   await scrollToSection(page, 'colors', 0.18)
-  await page.locator('#colors canvas').waitFor({ timeout: 30_000 })
+  await page.locator('#colors canvas').waitFor({ timeout: 120_000 })
   await page.getByRole('radio', { name: '크림슨 래커' }).check()
   await page.getByRole('radio', { name: '블랙 DLC' }).check()
   await page.getByRole('radio', { name: '노을' }).check()
+  // 조합 요약은 늦게 따라오므로(useDeferredValue) 고른 조명이 글에 나올 때까지 기다림
+  await page
+    .locator('#colors')
+    .getByText('노을 조명', { exact: false })
+    .first()
+    .waitFor({ timeout: 60_000 })
   await page.waitForTimeout(3500)
   await shot(page, 'docs/images/colors.jpg')
   await context.close()
 }
 
 // lil-gui 디버그 패널 (?debug)
-{
+if (want('debug')) {
   const { page, context } = await open('/?debug', { width: 1440, height: 900 })
   await waitForHome(page)
   await page.getByRole('button', { name: '입자 (Particles)' }).waitFor()
@@ -263,7 +293,7 @@ async function sweep(page, from, to) {
 }
 
 // 성능 비교
-{
+if (want('bench')) {
   const { page, context } = await open('/bench/', { width: 1440, height: 900 })
   await page.waitForFunction(() => typeof window.__runBench === 'function')
   await page.evaluate(() =>
@@ -275,50 +305,18 @@ async function sweep(page, from, to) {
   await context.close()
 }
 
-// 편집기 소개(/editor/)와 스튜디오
-{
+// 편집기 소개(/editor/)
+if (want('editor')) {
   const editor = await open('/editor/', { width: 1440, height: 900 })
   await editor.page.mouse.move(1000, 360)
-  await editor.page.locator('canvas[data-engine]').waitFor({ timeout: 30_000 })
+  await editor.page.locator('canvas[data-engine]').waitFor({ timeout: 120_000 })
   await editor.page.waitForTimeout(2500)
   await shot(editor.page, 'docs/images/editor.jpg')
   await editor.context.close()
-
-  const { page, context } = await open('/studio/', { width: 1440, height: 900 })
-  await page.getByRole('radio', { name: '프레임 05' }).check()
-  const canvas = page.getByRole('application', { name: /그림 캔버스/ })
-  const box = await canvas.boundingBox()
-  const at = (x, y) => [
-    box.x + (box.width * x) / 64,
-    box.y + (box.height * y) / 64,
-  ]
-  for (const stroke of [
-    [
-      [10, 14],
-      [16, 10],
-      [22, 14],
-    ],
-    [
-      [42, 12],
-      [48, 9],
-      [54, 13],
-    ],
-  ]) {
-    await page.mouse.move(...at(...stroke[0]))
-    await page.mouse.down()
-    for (const point of stroke.slice(1))
-      await page.mouse.move(...at(...point), { steps: 6 })
-    await page.mouse.up()
-  }
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await page.mouse.move(...at(30, 30))
-  await page.waitForTimeout(500)
-  await shot(page, 'docs/images/studio.jpg')
-  await context.close()
 }
 
 // 모바일
-{
+if (want('mobile')) {
   const mobile = { width: 390, height: 844 }
   const options = { isMobile: true, hasTouch: true }
   const { page, context } = await open('/', mobile, options)
@@ -331,7 +329,7 @@ async function sweep(page, from, to) {
 }
 
 // Storybook
-{
+if (want('storybook')) {
   const { page, context } = await open(
     '/storybook/index.html?path=/story/pages-home-specs--default',
     { width: 1440, height: 900 },
