@@ -10,7 +10,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 
 ## 2. 기술 스택과 구조
 
-- React 19, TypeScript 6, Vite 8 다중 페이지(라우터 라이브러리 없음, 진입점 `src/app/entries/*.tsx`), Canvas 2D·OffscreenCanvas + Web Worker, React Three Fiber 9·drei·three.js, lenis, lil-gui, CSS Modules + CSS 변수 토큰, Storybook 10.
+- React 19, TypeScript 6, Vite 8 다중 페이지(라우터 라이브러리 없음, 진입점 `src/app/entries/*.tsx`), Canvas 2D·OffscreenCanvas + Web Worker, React Three Fiber 9·drei·three.js, lenis, lil-gui, CSS Modules + CSS 변수 토큰, Storybook 11.
 - **FSD v2.1.** 층 순서(위→아래): `app` → `pages` → `widgets` → `features` → `entities` → `shared`.
   - `pages`: 한 페이지에서만 쓰는 코드(home, editor, studio, bench, not-found, render). `render`는 시퀀스 생성용이라 배포에 없습니다.
   - `widgets`: 머리글·바닥글. `features`: `export-artwork`, `import-image`. `entities`: `watch`, `artwork`. `shared`: `lib`·`ui`·`config`.

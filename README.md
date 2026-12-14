@@ -78,7 +78,7 @@
 | 이미지      | AVIF·WebP 시퀀스(sharp로 생성), 직접 구현한 GIF89a 인코더·디코더                                                                                                        |
 | 스타일      | CSS Modules, CSS 변수 디자인 토큰, 웹 폰트 Electrolize·JetBrains Mono(@fontsource)·에스코어드림                                                                         |
 | 품질        | ESLint (jsx-a11y strict), Prettier, Steiger (FSD), Vitest + Testing Library·React Three Test Renderer, Playwright E2E(Chromium·WebKit) + axe, Lighthouse CI, size-limit |
-| 문서 · 배포 | Storybook 10 (addon-a11y), GitHub Pages, GitHub Actions                                                                                                                 |
+| 문서 · 배포 | Storybook 11 (addon-a11y), GitHub Pages, GitHub Actions                                                                                                                 |
 
 입자 2만 개를 움직이면 Canvas 2D는 60fps(스크립트 1.7ms)를 지키고 DOM은 20fps, SVG는 26fps로 떨어집니다. 측정 방법과 표, DPR·OffscreenCanvas·`cancelAnimationFrame` 문제 해결은 [Canvas 렌더링 노트](docs/canvas.md)에 있습니다.
 

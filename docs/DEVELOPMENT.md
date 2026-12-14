@@ -146,4 +146,6 @@ pnpm preview          # http://localhost:4173
 pnpm screenshots      # 다른 터미널에서. docs/images/*.jpg, public/og.jpg, public/og-editor.jpg, public/apple-touch-icon.png
 ```
 
+일부만 다시 찍으려면 `ONLY=intro,home pnpm screenshots`처럼 묶음 이름을 줍니다(이름은 `scripts/screenshots.mjs` 머리말). 다른 포트에 띄웠으면 `BASE_URL`로 알려 줍니다.
+
 화면의 시계와 그림은 모두 코드로 만든 가상의 것이라 개인정보가 없습니다.
