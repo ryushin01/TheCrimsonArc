@@ -33,6 +33,10 @@ globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver
 globalThis.IntersectionObserver ??=
   NoopObserver as unknown as typeof IntersectionObserver
 
+// jsdom의 performance에는 Performance Timeline 조회가 없어(브라우저에는 있음) 빈 목록을 돌려주게 채웁니다. 테스트는 vi.spyOn으로 바꿔 씁니다.
+if (typeof performance.getEntriesByType !== 'function')
+  performance.getEntriesByType = () => []
+
 // jsdom은 canvas를 그리지 못하므로 콘솔 경고 없이 null을 돌려줍니다.
 HTMLCanvasElement.prototype.getContext = vi.fn(
   () => null,
