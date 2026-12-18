@@ -10,6 +10,8 @@
 - 건너뛴 E2E 15건(모두 기기·엔진·운영체제 조건부) 바로 위에 사유 주석을 담. 건너뜀 수는 그대로
 - 느린 CI에서 가끔 실패하던 구성기 단위 테스트(`Colors.test.tsx`)가 늦게 바뀌는 조합 설명(`useDeferredValue`)을 기다린 뒤 검사하게 고침
 - macOS에서 `pnpm test:visual`이 Playwright 컨테이너(Node 26, corepack 없음)에서 `corepack: command not found`로 멈추던 것을, `packageManager`에 적힌 pnpm을 npm으로 설치하게 고침
+- 성능 E2E(`e2e/perf.spec.ts`)의 INP '나쁨'(500ms) 기준은 CI에서만 실패로 막고, 로컬(Apple Silicon의 SwiftShader WebGL에서 main 빌드로도 680~5840ms)에서는 경고로 남김(#57 대표 결정)
+- 바쁜 기기의 WebKit에서 가끔 실패하던 크로노그래프 푸셔 E2E가 글꼴 로딩 뒤 `#colors`로 옮기는 스크롤이 끝나고 버튼이 화면 안에 들어온 뒤 누르게 고침
 
 ## 1.3.1 (2026-12-14)
 
