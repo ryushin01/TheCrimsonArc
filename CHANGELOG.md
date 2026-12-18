@@ -8,6 +8,7 @@
 - 모든 HTML에 CSP·리퍼러 정책 meta가 있는지 보는 E2E(`e2e/security.spec.ts`)를 더함
 - 헤더로만 붙는 항목(`X-Content-Type-Options`, `X-Frame-Options`·`frame-ancestors`, `Permissions-Policy`)은 GitHub Pages를 그대로 쓰기로 해(#57 대표 결정) 빠진 이유를 `SECURITY.md`에 적음
 - 건너뛴 E2E 15건(모두 기기·엔진·운영체제 조건부) 바로 위에 사유 주석을 담. 건너뜀 수는 그대로
+- 느린 CI에서 가끔 실패하던 구성기 단위 테스트(`Colors.test.tsx`)가 늦게 바뀌는 조합 설명(`useDeferredValue`)을 기다린 뒤 검사하게 고침
 
 ## 1.3.1 (2026-12-14)
 
