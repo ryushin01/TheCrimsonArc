@@ -125,7 +125,7 @@ function expectGoodVitals(vitals: Vitals) {
   // 기준(40ms)보다 짧은 상호작용만 있었으면 INP가 나오지 않으므로 0으로 봅니다.
   const inp = vitals.inp ?? 0
   // INP '나쁨'(500ms)은 CI(Linux)에서만 막습니다. Apple Silicon 로컬은 SwiftShader WebGL과
-  // 기기 부하가 겹쳐 main 빌드로도 680~5840ms가 나오므로 경고로만 남깁니다(#57 대표 결정).
+  // 기기 부하가 겹쳐 main 빌드로도 680~5840ms가 나오므로 경고로만 남깁니다(개발 판단).
   if (process.env.CI) expect(inp).toBeLessThanOrEqual(VITALS.inp)
   else if (inp > VITALS.inp)
     test.info().annotations.push({
