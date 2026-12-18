@@ -30,6 +30,14 @@ test.describe('Storybook 스토리 접근성', () => {
       await expect(page.locator('body')).toHaveClass(/sb-show-main/, {
         timeout: 30_000,
       })
+      // sb-show-main은 스토리 준비 중에도 붙고 배경 애드온 스타일은 그 뒤에 들어가므로, 밝은 기본 배경으로 대비를 재지 않게 둘 다 기다립니다.
+      await expect(page.locator('body')).not.toHaveClass(
+        /sb-show-preparing-story/,
+      )
+      await page.locator('style#addon-backgrounds-color').waitFor({
+        state: 'attached',
+      })
+      // 배경 전환(0.3초)은 아래 SETTLE_CSS가 끝 색으로 바로 보냅니다.
       await page.addStyleTag({ content: SETTLE_CSS })
       expect(await axeViolations(page, '#storybook-root')).toEqual([])
       expect(errors).toEqual([])

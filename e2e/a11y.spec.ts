@@ -30,6 +30,17 @@ async function scrollThrough(page: Page) {
     await page.waitForTimeout(200)
   }
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  // 머리글은 색조가 바뀌면 글자·배경색을 0.3초 동안 전환하므로, 전환 중간 색으로 대비를 재지 않게 전환이 시작되고 끝나기를 기다립니다.
+  await page.waitForTimeout(200)
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation instanceof CSSTransition) ||
+          animation.playState !== 'running',
+      ),
+  )
 }
 
 test.describe('접근성 상태', () => {
