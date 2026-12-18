@@ -54,6 +54,7 @@ test.describe('편집기 소개 페이지 (/editor/)', () => {
     isMobile,
     browserName,
   }) => {
+    // 건너뜀 사유(화면 폭): 모바일은 메뉴가 접혀 있어 같은 흐름을 아래 좁은 화면 테스트가 봅니다.
     test.skip(isMobile, '모바일은 메뉴 버튼으로 엽니다')
     await page.goto('/editor/')
     await page.keyboard.press(tabKey(browserName))
@@ -71,6 +72,7 @@ test.describe('편집기 소개 페이지 (/editor/)', () => {
     page,
     isMobile,
   }) => {
+    // 건너뜀 사유(화면 폭): 메뉴 버튼은 좁은 화면에만 있습니다.
     test.skip(!isMobile, '좁은 화면 전용')
     await page.goto('/editor/')
     const button = page.getByRole('button', { name: '메뉴' })
@@ -179,6 +181,7 @@ test.describe('편집기 소개 페이지 (/editor/)', () => {
   })
 
   test('lil-gui 튜닝 패널을 열고 닫는다', async ({ page, isMobile }) => {
+    // 건너뜀 사유(화면 폭): 디버그 패널은 600px 미만에서 일부러 숨깁니다.
     test.skip(isMobile, '디버그 패널은 600px 미만에서 숨깁니다')
     await page.goto('/editor/')
     const toggle = page.getByRole('button', { name: '튜닝' })

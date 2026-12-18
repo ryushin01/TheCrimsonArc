@@ -159,6 +159,7 @@ test.describe('오프라인', () => {
   })
 
   test('Storybook이 첫 스토리를 그린다', async ({ page, isMobile }) => {
+    // 건너뜀 사유(화면 폭): Storybook은 데스크톱 화면만 지원합니다.
     test.skip(isMobile, 'Storybook 화면은 데스크톱에서만 봅니다.')
     await page.goto('/storybook/')
     const preview = page.frameLocator('#storybook-preview-iframe')
@@ -170,7 +171,7 @@ test.describe('오프라인', () => {
 
 test.describe('다시 방문(서비스 워커)', () => {
   test.describe.configure({ timeout: 180_000 })
-  // Playwright는 Chromium에서만 서비스 워커의 요청까지 가로챌 수 있습니다. 화면 크기와 상관없어 데스크톱만 돌립니다.
+  // 건너뜀 사유(엔진·화면 폭): Playwright는 Chromium에서만 서비스 워커의 요청까지 가로챌 수 있습니다. 화면 크기와 상관없어 데스크톱만 돌립니다.
   test.skip(
     ({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
     'Chromium 데스크톱에서만 돌립니다.',

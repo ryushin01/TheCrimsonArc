@@ -127,6 +127,7 @@ function expectGoodVitals(vitals: Vitals) {
 
 test.describe('성능 (3D 화면)', () => {
   test.describe.configure({ timeout: 120_000 })
+  // 건너뜀 사유(엔진·화면 폭): 성능 수치는 같은 환경에서 재야 비교되므로 Chromium 데스크톱에서만 잽니다.
   test.skip(
     ({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
     'Chromium 데스크톱에서만 잽니다.',

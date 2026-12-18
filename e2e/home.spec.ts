@@ -152,6 +152,7 @@ test.describe('시계 쇼케이스 첫 화면', () => {
     isMobile,
     browserName,
   }) => {
+    // 건너뜀 사유(화면 폭): 모바일은 메뉴가 접혀 있어 같은 흐름을 좁은 화면 테스트가 봅니다.
     test.skip(isMobile, '모바일은 메뉴 버튼으로 엽니다')
     await page.goto('/')
     // React가 화면을 다 그린 뒤에 Tab을 눌러야 본문 바로가기가 첫 초점을 받습니다.
@@ -322,6 +323,7 @@ test.describe('시계 쇼케이스 첫 화면', () => {
     page,
     isMobile,
   }) => {
+    // 건너뜀 사유(화면 폭): 디버그 버튼은 좁은 화면에서 일부러 숨깁니다.
     test.skip(
       isMobile,
       '디버그 버튼은 좁은 화면에서 숨깁니다 (?debug로 열 수 있음)',
@@ -380,6 +382,7 @@ test.describe('구성기 공유 주소와 크로노그래프', () => {
     context,
     browserName,
   }) => {
+    // 건너뜀 사유(엔진): Playwright가 클립보드 권한을 줄 수 있는 엔진은 Chromium뿐입니다.
     test.skip(
       browserName !== 'chromium',
       '클립보드 읽기 권한은 Chromium에서만 줄 수 있습니다',
@@ -477,6 +480,7 @@ test.describe('이동과 스크롤 위치', () => {
     isMobile,
     browserName,
   }) => {
+    // 건너뜀 사유(화면 폭): 메뉴 버튼은 좁은 화면에만 있습니다.
     test.skip(!isMobile, '넓은 화면은 메뉴 버튼 없이 메뉴가 늘 보입니다')
     await page.goto('/')
     await fontsReady(page)

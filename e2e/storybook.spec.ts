@@ -12,6 +12,7 @@ import { SETTLE_CSS, builtStories, storyUrl } from './stories'
 const stories = builtStories()
 
 test.describe('Storybook 스토리 접근성', () => {
+  // 건너뜀 사유(엔진·화면 폭): 스토리 axe 검사는 엔진·폭과 상관없어 Chromium 데스크톱 한 번만 돌립니다.
   test.skip(
     ({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
     'Chromium 데스크톱에서만 돌립니다.',
