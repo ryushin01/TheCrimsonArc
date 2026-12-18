@@ -12,6 +12,7 @@
 - macOS에서 `pnpm test:visual`이 Playwright 컨테이너(Node 26, corepack 없음)에서 `corepack: command not found`로 멈추던 것을, `packageManager`에 적힌 pnpm을 npm으로 설치하게 고침
 - 성능 E2E(`e2e/perf.spec.ts`)의 INP '나쁨'(500ms) 기준은 CI에서만 실패로 막고, 로컬(Apple Silicon의 SwiftShader WebGL에서 main 빌드로도 680~5840ms)에서는 경고로 남김(#57 대표 결정)
 - 바쁜 기기의 WebKit에서 가끔 실패하던 크로노그래프 푸셔 E2E가 글꼴 로딩 뒤 `#colors`로 옮기는 스크롤이 끝나고 버튼이 화면 안에 들어온 뒤 누르게 고침
+- 접근성 E2E가 가끔 전환 중간 색으로 대비를 재던 것을 고침: 홈 머리글은 색 전환이 끝난 뒤, Storybook 스토리는 준비(`sb-show-preparing-story`)가 끝나고 배경 애드온 스타일(`addon-backgrounds-color`)이 붙은 뒤 검사함
 
 ## 1.3.1 (2026-12-14)
 
