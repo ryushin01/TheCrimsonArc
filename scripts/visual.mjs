@@ -19,6 +19,10 @@ const playwright = JSON.parse(
   ),
 ).version
 const IMAGE = `mcr.microsoft.com/playwright:v${playwright}-noble`
+// 컨테이너의 Node 26에는 corepack이 없어서, package.json의 packageManager에 적힌 pnpm 버전을 npm으로 설치합니다.
+const PNPM = JSON.parse(
+  readFileSync(path.join(root, 'package.json'), 'utf8'),
+).packageManager.split('+')[0]
 
 function run(command, commandArgs) {
   const result = spawnSync(command, commandArgs, {
@@ -51,7 +55,7 @@ if (process.platform === 'linux') {
   }
   // 이 컴퓨터의 node_modules(다른 운영체제용 바이너리)를 가리도록 컨테이너 전용 볼륨을 씁니다.
   const inner = [
-    'corepack enable',
+    `npm install --global --silent ${PNPM}`,
     'pnpm install --frozen-lockfile',
     `pnpm exec playwright test -c playwright.visual.config.ts ${args.map((a) => JSON.stringify(a)).join(' ')}`,
   ].join(' && ')
