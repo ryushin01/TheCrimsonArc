@@ -22,8 +22,11 @@ describe('Colors', () => {
     )
     await userEvent.click(screen.getByRole('radio', { name: '딥 네이비' }))
     await userEvent.click(screen.getByRole('radio', { name: '야광' }))
-    expect(status).toHaveTextContent('딥 네이비 문자판')
-    expect(status).toHaveTextContent('야광 조명')
+    // 조합 설명은 useDeferredValue로 늦게 바뀌므로 갱신될 때까지 기다립니다(느린 CI에서 바로 검사하면 이전 조명이 남음).
+    await waitFor(() => {
+      expect(status).toHaveTextContent('딥 네이비 문자판')
+      expect(status).toHaveTextContent('야광 조명')
+    })
     expect(
       screen.getByRole('img', { name: /딥 네이비 문자판.*A-01 \(앞면\)/ }),
     ).toBeInTheDocument()

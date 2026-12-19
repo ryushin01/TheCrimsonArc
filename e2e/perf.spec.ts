@@ -12,6 +12,7 @@ import { skipIntro } from './helpers'
  * - 실패 기준은 '나쁨'으로 떨어지지 않는 것(LCP 4초, INP 500ms)과 CLS 0.1(Lighthouse와 같음)이고,
  *   '좋음'(LCP 2.5초, INP 200ms)을 넘으면 경고로 남깁니다. CI는 GPU 없이 소프트웨어(SwiftShader)로 그려
  *   LCP가 2.5~3초를 오가므로 '좋음'으로 막으면 결과가 흔들립니다.
+ *   INP '나쁨'은 CI(환경 변수 CI)에서만 실패로 막고, 로컬에서는 경고로 남깁니다.
  * - 프레임: 움직임을 멈춘 상태와 켠 상태의 평균 FPS·가장 긴 프레임을 기록하고 '계속 그린다'(멈추지 않음)를 확인합니다.
  *   SwiftShader는 큰 캔버스 합성만으로도 초당 1~2프레임이라 FPS 숫자로는 막지 않습니다.
  * - 측정값은 테스트 첨부(annotations)로 남겨 리포트에서 볼 수 있습니다.
@@ -122,11 +123,20 @@ function expectGoodVitals(vitals: Vitals) {
   expect(vitals.lcp ?? Infinity).toBeLessThanOrEqual(VITALS.lcp)
   expect(vitals.cls ?? 0).toBeLessThanOrEqual(VITALS.cls)
   // 기준(40ms)보다 짧은 상호작용만 있었으면 INP가 나오지 않으므로 0으로 봅니다.
-  expect(vitals.inp ?? 0).toBeLessThanOrEqual(VITALS.inp)
+  const inp = vitals.inp ?? 0
+  // INP '나쁨'(500ms)은 CI(Linux)에서만 막습니다. Apple Silicon 로컬은 SwiftShader WebGL과
+  // 기기 부하가 겹쳐 main 빌드로도 680~5840ms가 나오므로 경고로만 남깁니다(개발 판단).
+  if (process.env.CI) expect(inp).toBeLessThanOrEqual(VITALS.inp)
+  else if (inp > VITALS.inp)
+    test.info().annotations.push({
+      type: 'warning',
+      description: `INP ${Math.round(inp)}ms > '나쁨' ${VITALS.inp}ms (로컬이라 실패로 막지 않음, CI에서 막음)`,
+    })
 }
 
 test.describe('성능 (3D 화면)', () => {
   test.describe.configure({ timeout: 120_000 })
+  // 건너뜀 사유(엔진·화면 폭): 성능 수치는 같은 환경에서 재야 비교되므로 Chromium 데스크톱에서만 잽니다.
   test.skip(
     ({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
     'Chromium 데스크톱에서만 잽니다.',

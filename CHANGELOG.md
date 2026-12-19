@@ -1,5 +1,19 @@
 # 버전 기록
 
+## 1.3.2 (2026-12-18)
+
+운영 페이지에 리퍼러 정책을 더하고, 건너뛴 E2E마다 사유를 적었습니다. 화면과 동작은 그대로입니다.
+
+- 프로덕션 빌드가 모든 HTML에 `<meta name="referrer" content="strict-origin-when-cross-origin">`를 넣음(GitHub Pages는 `Referrer-Policy` 헤더를 붙일 수 없어 meta로 넣음)
+- 모든 HTML에 CSP·리퍼러 정책 meta가 있는지 보는 E2E(`e2e/security.spec.ts`)를 더함
+- 헤더로만 붙는 항목(`X-Content-Type-Options`, `X-Frame-Options`·`frame-ancestors`, `Permissions-Policy`)은 GitHub Pages를 그대로 쓰기로 해(#57 대표 결정) 빠진 이유를 `SECURITY.md`에 적음
+- 건너뛴 E2E 15건(모두 기기·엔진·운영체제 조건부) 바로 위에 사유 주석을 담. 건너뜀 수는 그대로
+- 느린 CI에서 가끔 실패하던 구성기 단위 테스트(`Colors.test.tsx`)가 늦게 바뀌는 조합 설명(`useDeferredValue`)을 기다린 뒤 검사하게 고침
+- macOS에서 `pnpm test:visual`이 Playwright 컨테이너(Node 26, corepack 없음)에서 `corepack: command not found`로 멈추던 것을, `packageManager`에 적힌 pnpm을 npm으로 설치하게 고침
+- 성능 E2E(`e2e/perf.spec.ts`)의 INP '나쁨'(500ms) 기준은 CI에서만 실패로 막고, 로컬(Apple Silicon의 SwiftShader WebGL에서 main 빌드로도 680~5840ms)에서는 경고로 남김(로컬 SwiftShader·기기 부하 때문에 정한 개발 판단)
+- 바쁜 기기의 WebKit에서 가끔 실패하던 크로노그래프 푸셔 E2E가 글꼴 로딩 뒤 `#colors`로 옮기는 스크롤이 끝나고 버튼이 화면 안에 들어온 뒤 누르게 고침
+- 접근성 E2E가 가끔 전환 중간 색으로 대비를 재던 것을 고침: 홈 머리글은 색 전환이 끝난 뒤, Storybook 스토리는 준비(`sb-show-preparing-story`)가 끝나고 배경 애드온 스타일(`addon-backgrounds-color`)이 붙은 뒤 검사함
+
 ## 1.3.1 (2026-12-14)
 
 고도화 검수에서 나온 테스트 경고와 설정을 고쳤습니다. 화면과 동작은 그대로입니다.

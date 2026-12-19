@@ -20,6 +20,7 @@ import { SETTLE_CSS, builtStories, storyUrl } from './stories'
 /** 시계 바늘·크로노그래프 등 시각을 쓰는 화면을 고정합니다. */
 const FIXED_TIME = new Date('2026-01-01T10:08:30+09:00')
 
+// 건너뜀 사유(운영체제): 글꼴 렌더링이 운영체제마다 달라 기준 이미지를 만든 Linux에서만 비교합니다.
 test.skip(
   process.platform !== 'linux',
   '기준 이미지는 Linux 컨테이너용입니다. pnpm test:visual(Docker)로 돌리세요.',
@@ -122,6 +123,7 @@ const UNSTABLE_STORIES = [
 ]
 
 test.describe('Storybook 스토리', () => {
+  // 건너뜀 사유(화면 폭): 스토리 기준 이미지는 데스크톱 폭으로만 만듭니다.
   test.skip(({ isMobile }) => isMobile, '스토리는 데스크톱 화면만 비교합니다.')
   test.beforeEach(({ page }) => page.clock.setFixedTime(FIXED_TIME))
 

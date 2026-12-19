@@ -30,10 +30,22 @@ async function scrollThrough(page: Page) {
     await page.waitForTimeout(200)
   }
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  // 머리글은 색조가 바뀌면 글자·배경색을 0.3초 동안 전환하므로, 전환 중간 색으로 대비를 재지 않게 전환이 시작되고 끝나기를 기다립니다.
+  await page.waitForTimeout(200)
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation instanceof CSSTransition) ||
+          animation.playState !== 'running',
+      ),
+  )
 }
 
 test.describe('접근성 상태', () => {
   test.describe.configure({ timeout: 120_000 })
+  // 건너뜀 사유(엔진): axe 규칙은 렌더링 엔진과 상관없어 WebKit에서 되풀이하지 않습니다.
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
     'axe 결과는 엔진과 상관없어 Chromium(데스크톱·모바일)에서만 돌립니다.',
@@ -90,6 +102,7 @@ test.describe('접근성 상태', () => {
     page,
     isMobile,
   }) => {
+    // 건너뜀 사유(화면 폭): 메뉴 버튼은 좁은 화면에만 있습니다.
     test.skip(!isMobile, '넓은 화면은 메뉴 버튼 없이 메뉴가 늘 보입니다')
     for (const path of ['/', '/editor/']) {
       await page.goto(path)
