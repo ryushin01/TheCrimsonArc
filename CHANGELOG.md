@@ -5,6 +5,7 @@
 의존성을 올렸습니다. 화면과 동작은 그대로입니다.
 
 - Dependabot #65(마이너·패치 26개: Vite 8.4, Storybook 11.0.7, Playwright 1.66, ESLint 10.17, typescript-eslint 8.76, jotai 3.1, lenis 1.3.31, Prettier 3.10.3 등)와 #46(`@testing-library/jest-dom` 8, Vitest 5 미만 지원만 빠진 메이저라 이 저장소에는 바뀌는 것 없음)을 ryushin01 커밋으로 다시 만들어 반영
+- CI 화면 비교 작업의 Playwright 컨테이너를 `v1.66.1-noble`로 맞춤(1.65.0 이미지에는 Playwright 1.66이 찾는 브라우저가 없어 화면 비교가 전부 실행 실패했음)
 - Storybook 11.0.7이 만든 `.storybook/storybook.lock`(Storybook CLI 실행 기록, 안내대로 커밋)을 더함
 
 ## 1.3.2 (2026-12-18)
