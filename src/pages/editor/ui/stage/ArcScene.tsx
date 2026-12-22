@@ -15,6 +15,7 @@ import {
 import { bell, damp, lerp, smoothstep } from '@/shared/lib/math'
 import { motionStore, useMotion } from '@/shared/lib/motion'
 import { pointerStore } from '@/shared/lib/pointer'
+import { scrollStore } from '@/shared/lib/scroll'
 import { ANCHOR_COUNT, anchorStore } from '../../model/anchors'
 import { chapterProgress } from '../../model/chapters'
 import { tuningStore, useTuningValue } from '../../model/tuning'
@@ -53,9 +54,32 @@ export function ArcScene({ onFade }: ArcSceneProps) {
   const scratch = useTuningValue('scratch')
   const sparkles = useTuningValue('sparkles')
   const sparkleCount = useTuningValue('sparkleCount')
-  const { paused } = useMotion()
+  const { paused, reduced: reducedMotion } = useMotion()
   const size = useThree((state) => state.size)
   const camera = useThree((state) => state.camera)
+  const invalidate = useThree((state) => state.invalidate)
+
+  // 움직임을 멈추면(동작 줄이기 포함) 무대는 바뀔 때만 그립니다(frameloop 'demand', ArcStage).
+  // 그때 스크롤·마우스·조정값·멈춤 상태가 바뀌면 한 장 더 그리게 알리고, 감쇠가 다 따라갈 때까지는 useFrame이 이어 부릅니다.
+  useEffect(() => {
+    if (!paused) return
+    invalidate()
+    const unsubscribers = [
+      scrollStore.subscribe(() => invalidate()),
+      tuningStore.subscribe(() => invalidate()),
+      motionStore.subscribe(() => invalidate()),
+    ]
+    const onPointer = () => invalidate()
+    // 동작 줄이기면 마우스를 따라 기울지 않으므로(아래 useFrame) 포인터 이동으로 다시 그리지 않습니다.
+    if (!reducedMotion)
+      window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('resize', onPointer, { passive: true })
+    return () => {
+      for (const unsubscribe of unsubscribers) unsubscribe()
+      window.removeEventListener('pointermove', onPointer)
+      window.removeEventListener('resize', onPointer)
+    }
+  }, [paused, reducedMotion, invalidate])
 
   // three.js 객체들과 매 프레임 바뀌는 진행도는 ref에 둡니다(React 상태 갱신 없이 값을 읽고 쓰려고).
   const root = useRef<Group>(null)
@@ -131,13 +155,20 @@ export function ArcScene({ onFade }: ArcSceneProps) {
     const m = motion.current
 
     // 첫 화면은 '떠나는 정도', 소개는 '고정되어 있는 동안', 과정은 '지나가는 정도'를 진행도로 씁니다.
-    m.hero = damp(m.hero, chapterProgress('hero', 'leaving'), 7, dt)
-    m.about = damp(m.about, chapterProgress('about', 'pinned'), 7, dt)
-    m.process = damp(m.process, chapterProgress('process', 'through'), 7, dt)
+    const target = {
+      hero: chapterProgress('hero', 'leaving'),
+      about: chapterProgress('about', 'pinned'),
+      process: chapterProgress('process', 'through'),
+    }
+    m.hero = damp(m.hero, target.hero, 7, dt)
+    m.about = damp(m.about, target.about, 7, dt)
+    m.process = damp(m.process, target.process, 7, dt)
     // 마우스를 바로 따라가지 않고 lerp로 부드럽게 다가갑니다.
-    const follow = reduced ? tuning.pointerLerp * 0.5 : tuning.pointerLerp
-    m.px = damp(m.px, pointer.x, follow, dt)
-    m.py = damp(m.py, pointer.y, follow, dt)
+    // 동작 줄이기면 상호작용으로 생기는 움직임도 끕니다(WCAG 2.3.3): 마우스를 따라 기울지 않고 가운데(0)에 둡니다.
+    const pointerX = reduced ? 0 : pointer.x
+    const pointerY = reduced ? 0 : pointer.y
+    m.px = damp(m.px, pointerX, tuning.pointerLerp, dt)
+    m.py = damp(m.py, pointerY, tuning.pointerLerp, dt)
     if (!isPaused) m.spin += dt * tuning.spinSpeed
 
     // smoothstep(a, b, x): x가 a~b 사이에서 0→1로 부드럽게 변하는 곡선입니다. 구간 진입(enter)·조각 펼침(explode)·날아감(fly)에 씁니다.
@@ -213,6 +244,17 @@ export function ArcScene({ onFade }: ArcSceneProps) {
 
     // 스크롤이 과정 구간 끝에 다가가면 무대 전체를 서서히 지웁니다.
     onFade(1 - smoothstep(0.66, 0.82, m.process))
+
+    // 멈춘 동안(demand)은 감쇠가 목표에 거의 닿을 때까지만 다음 장을 부탁합니다. 다 닿으면 그리기를 쉽니다.
+    if (isPaused) {
+      const gap =
+        Math.abs(m.hero - target.hero) +
+        Math.abs(m.about - target.about) +
+        Math.abs(m.process - target.process) +
+        Math.abs(m.px - pointerX) +
+        Math.abs(m.py - pointerY)
+      if (gap > 0.0005) invalidate()
+    }
   })
 
   return (

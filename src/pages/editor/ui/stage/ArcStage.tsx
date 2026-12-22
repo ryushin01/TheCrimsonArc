@@ -1,6 +1,7 @@
 import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMotion } from '@/shared/lib/motion'
 import { scrollStore } from '@/shared/lib/scroll'
 import { chapterBottom } from '../../model/chapters'
 import { ArcScene } from './ArcScene'
@@ -17,6 +18,8 @@ export default function ArcStage() {
   const [active, setActive] = useState(true)
   // 렌더 해상도 배율(dpr) 상한. 프레임이 떨어지면 낮춥니다.
   const [dpr, setDpr] = useState(1.75)
+  // 움직임을 멈추면(동작 줄이기 포함) 자동 연출이 없으므로 바뀔 때만 그립니다. 소프트웨어 GPU에서는 매 프레임 그리기가 클릭 뒤 화면 표시를 1초 넘게 늦췄습니다.
+  const { paused } = useMotion()
 
   // 스크롤 위치가 '과정' 구간 끝을 넘으면 3D 렌더를 멈춥니다. 같은 값이면 이전 값을 돌려줘 불필요한 렌더를 피합니다.
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function ArcStage() {
       data-active={active}
       aria-hidden="true"
     >
-      {/* frameloop 'never'면 그리기를 완전히 멈춥니다. 'always'는 매 프레임 그립니다. */}
+      {/* frameloop 'never'면 그리기를 완전히 멈추고, 'demand'는 바뀔 때만(ArcScene이 invalidate), 'always'는 매 프레임 그립니다. */}
       <Canvas
         dpr={[1, dpr]}
         camera={{ position: [0, 0, 9], fov: 35, near: 0.1, far: 80 }}
@@ -50,7 +53,7 @@ export default function ArcStage() {
           alpha: true,
           powerPreference: 'high-performance',
         }}
-        frameloop={active ? 'always' : 'never'}
+        frameloop={active ? (paused ? 'demand' : 'always') : 'never'}
       >
         {/* 프레임이 떨어지면 해상도를 낮추고, 여유가 생기면 되돌립니다. */}
         <PerformanceMonitor
