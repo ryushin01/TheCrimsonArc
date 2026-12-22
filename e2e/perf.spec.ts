@@ -110,7 +110,12 @@ function report(name: string, values: object) {
     .annotations.push({ type: name, description: JSON.stringify(values) })
 }
 
-function expectGoodVitals(vitals: Vitals) {
+/**
+ * blockInp: INP '나쁨'을 CI에서 실패로 막을지. 편집기 무대만 false입니다(2026-12-23 유신 결정, #66):
+ * Playwright 1.66(Chromium 161)의 소프트웨어 GPU(SwiftShader)에서 클릭 뒤 '화면 표시 지연'만 1.4~10초로 늘었고,
+ * 입력 지연·처리 시간은 수 ms이며 메인 스레드 긴 작업도 없습니다. 같은 빌드가 Chromium 160에서는 0.13~0.15초입니다.
+ */
+function expectGoodVitals(vitals: Vitals, { blockInp = true } = {}) {
   for (const key of ['lcp', 'inp'] as const) {
     const value = vitals[key]
     if (value !== null && value > GOOD[key])
@@ -126,11 +131,11 @@ function expectGoodVitals(vitals: Vitals) {
   const inp = vitals.inp ?? 0
   // INP '나쁨'(500ms)은 CI(Linux)에서만 막습니다. Apple Silicon 로컬은 SwiftShader WebGL과
   // 기기 부하가 겹쳐 main 빌드로도 680~5840ms가 나오므로 경고로만 남깁니다(개발 판단).
-  if (process.env.CI) expect(inp).toBeLessThanOrEqual(VITALS.inp)
+  if (process.env.CI && blockInp) expect(inp).toBeLessThanOrEqual(VITALS.inp)
   else if (inp > VITALS.inp)
     test.info().annotations.push({
       type: 'warning',
-      description: `INP ${Math.round(inp)}ms > '나쁨' ${VITALS.inp}ms (로컬이라 실패로 막지 않음, CI에서 막음)`,
+      description: `INP ${Math.round(inp)}ms > '나쁨' ${VITALS.inp}ms (${blockInp ? '로컬이라' : '편집기 무대는 CI에서도'} 실패로 막지 않음)`,
     })
 }
 
@@ -234,7 +239,8 @@ test.describe('성능 (3D 화면)', () => {
     const vitals = await readVitals(page)
     report('web-vitals', vitals)
     report('frames', frames)
-    expectGoodVitals(vitals)
+    // 편집기 무대 INP는 경고로만 남깁니다(expectGoodVitals 설명, 2026-12-23 결정). LCP·CLS는 그대로 막습니다.
+    expectGoodVitals(vitals, { blockInp: false })
     expect(frames.fps).toBeGreaterThan(0)
   })
 })

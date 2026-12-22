@@ -111,4 +111,4 @@ pnpm dev   # http://localhost:5173 (/editor/, /studio/, /bench/)
 
 ### 결정
 
-- 아직 없음
+- 2026-12-23: CI 성능 E2E의 편집기 무대 INP는 경고로만 둡니다(Chromium 161 SwiftShader의 화면 표시 지연, 구성기 INP는 그대로 막음). 점검 때 이 항목은 고치지도 묻지도 않습니다(#66)
