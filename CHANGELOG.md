@@ -1,5 +1,12 @@
 # 버전 기록
 
+## 1.3.3 (2026-12-23)
+
+의존성을 올렸습니다. 화면과 동작은 그대로입니다.
+
+- Dependabot #65(마이너·패치 26개: Vite 8.4, Storybook 11.0.7, Playwright 1.66, ESLint 10.17, typescript-eslint 8.76, jotai 3.1, lenis 1.3.31, Prettier 3.10.3 등)와 #46(`@testing-library/jest-dom` 8, Vitest 5 미만 지원만 빠진 메이저라 이 저장소에는 바뀌는 것 없음)을 ryushin01 커밋으로 다시 만들어 반영
+- Storybook 11.0.7이 만든 `.storybook/storybook.lock`(Storybook CLI 실행 기록, 안내대로 커밋)을 더함
+
 ## 1.3.2 (2026-12-18)
 
 운영 페이지에 리퍼러 정책을 더하고, 건너뛴 E2E마다 사유를 적었습니다. 화면과 동작은 그대로입니다.
