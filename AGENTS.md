@@ -1,6 +1,6 @@
 # The Crimson Arc(TheCrimsonArc) — 에이전트 작업 안내
 
-AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/DEVELOPMENT.md`, `docs/canvas.md`, `README.md`에 있고, 구조·배포·운영은 `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
+AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/DEVELOPMENT.md`, `docs/canvas.md`, `README.md`에 있고, 구조·배포·운영은 `docs/ARCHITECTURE.md`, `docs/sequence-diagrams.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 
