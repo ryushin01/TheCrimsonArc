@@ -39,6 +39,10 @@
 
 GitHub Pages에 `main` 푸시마다 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md)와 [개발 가이드](DEVELOPMENT.md#배포).
 
+## 주요 흐름
+
+첫 방문·인트로, 스크롤 시퀀스, 구성기 조합과 공유 주소, 편집기에서 스튜디오로 넘기기, 오프라인은 [시퀀스 다이어그램](sequence-diagrams.md)에 순서대로 그렸습니다.
+
 ## 결정 기록
 
 - [ADR-001: Vite 다중 페이지 + React 19, Canvas·OffscreenCanvas 렌더링, GitHub Pages 정적 배포](adr/001-vite-react-canvas-showcase.md)
