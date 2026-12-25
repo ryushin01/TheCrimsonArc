@@ -15,16 +15,7 @@ Vite 다중 페이지로 HTML을 내보냅니다. 라우터 라이브러리는 �
 
 GitHub Pages는 없는 주소에 `404.html`을 돌려주므로 따로 설정하지 않습니다.
 
-## 구조 (Feature-Sliced Design v2.1)
-
-- **app**: 진입점(`entries`), 전역 스타일(`styles`: 글꼴, 토큰, 기본값)
-- **pages**: 한 페이지에서만 쓰는 코드. 시계 쇼케이스의 섹션·렌더러·Worker, 편집기 소개의 섹션·3D 무대, 스튜디오의 편집기 UI·상태
-- **widgets**: 모든 페이지가 함께 쓰는 헤더(`actions` 자리에 페이지 전용 버튼)와 푸터
-- **features**: 편집기 소개와 스튜디오가 함께 쓰는 내보내기(`export-artwork`)와 가져오기(`import-image`)
-- **entities**: 시계 `watch` (설정·시각·분해 위치·시퀀스 주소, three.js 모델과 조명), 작품 `artwork`
-- **shared**: `lib`(canvas, preload, particles, gif, pixel, math, scroll, motion, pointer, viewport, fonts …), `ui`, `config`
-
-`pnpm lint:fsd`(Steiger)로 계층 규칙, 공개 API(`index.ts`), 슬라이스 간 import를 검사합니다. `package.json`의 `sideEffects`에 CSS와 `src/app`만 두어, 공개 API가 내보내는 3D 모델처럼 쓰지 않는 것은 번들에서 빠집니다.
+계층(FSD v2.1)과 층마다 두는 것은 [아키텍처](ARCHITECTURE.md#계층fsd-v21)에 있습니다.
 
 ## 시계 쇼케이스 (`pages/home`)
 
@@ -46,7 +37,10 @@ GitHub Pages는 없는 주소에 `404.html`을 돌려주므로 따로 설정하�
 
 ### 시계 모델과 시퀀스 (`entities/watch`)
 
-- 모델은 three.js 기본 도형과 `ExtrudeGeometry`·`LatheGeometry`로 만들고, 문자판·베젤·케이스백 인쇄는 Canvas 2D 흰 질감을 재질 색으로 물들입니다. 베젤 15분 호, 문자판 상징과 'AUTOMATIC' 문구, 초침, 날짜 숫자, 무브먼트 브리지의 빨강은 `ARC_COLOR`(`#8B0000`) 하나를 씁니다. 바탕이 같은 빨강인 크림슨 래커 문자판만 문구·상징·초침을 문자판의 밝은 인쇄색(`DIALS.crimson.ink`)으로 그립니다. 인쇄와 초침·날짜 원판은 조명에 밝아지지 않는 재질로 그려 화면에서도 그 색으로 보입니다. 파일럿 워치답게 크라운 가드 없는 대칭 케이스에 3시 양파 크라운, 12시 삼각형과 두 점·야광 아라비아 숫자·철길 분 눈금의 Type A 문자판(날짜 창은 3시), 10분마다 숫자를 둔 양방향 비행 시간 베젤, 리벳을 박은 가죽 스트랩(기본 블랙)을 씁니다. 크로노그래프로, 2시·4시 푸셔와 6시 30분 적산계(`SUBDIAL_Y`·`SUBDIAL_RADIUS`, 윗선을 크림슨 호가 감쌈)를 두고, 적산계 바늘은 `handAngles().counter`로 30분에 한 바퀴 돕니다. `WatchModel`에 `chrono`(`model/chrono.ts`의 `ChronoState`)를 주면 가운데 초침과 적산계가 잰 시간을 가리키고, `pushers`에 누른 시각을 주면 그 푸셔가 0.18초 동안 0.7mm 들어갔다 나옵니다. 처음 모습(`syncedChrono`)은 지금 시각의 초·분과 같아 누르기 전에는 지금까지와 똑같이 보입니다.
+- **만드는 법:** three.js 기본 도형과 `ExtrudeGeometry`·`LatheGeometry`로 만들고, 문자판·베젤·케이스백 인쇄는 Canvas 2D 흰 질감을 재질 색으로 물들입니다.
+- **빨강은 하나:** 베젤 15분 호, 문자판 상징과 'AUTOMATIC' 문구, 초침, 날짜 숫자, 무브먼트 브리지는 `ARC_COLOR`(`#8B0000`)를 씁니다. 바탕이 같은 빨강인 크림슨 래커 문자판만 문구·상징·초침을 밝은 인쇄색(`DIALS.crimson.ink`)으로 그립니다. 인쇄와 초침·날짜 원판은 조명에 밝아지지 않는 재질이라 화면에서도 그 색으로 보입니다.
+- **생김새(파일럿 워치):** 크라운 가드 없는 대칭 케이스에 3시 양파 크라운, Type A 문자판(12시 삼각형과 두 점, 야광 아라비아 숫자, 철길 분 눈금, 날짜 창은 3시), 10분마다 숫자를 둔 양방향 비행 시간 베젤, 리벳을 박은 가죽 스트랩(기본 블랙).
+- **크로노그래프:** 2시·4시 푸셔와 6시 30분 적산계(`SUBDIAL_Y`·`SUBDIAL_RADIUS`, 윗선을 크림슨 호가 감쌈)가 있고, 적산계 바늘은 `handAngles().counter`로 30분에 한 바퀴 돕니다. `WatchModel`에 `chrono`(`model/chrono.ts`의 `ChronoState`)를 주면 가운데 초침과 적산계가 잰 시간을 가리키고, `pushers`에 누른 시각을 주면 그 푸셔가 0.18초 동안 0.7mm 들어갔다 나옵니다. 처음 모습(`syncedChrono`)은 지금 시각의 초·분과 같아 누르기 전에는 보통 시계처럼 보입니다.
 - `models/`에 glTF(`.glb`·`.gltf`)를 넣으면 `WatchModel`이 기본 시계 대신 그 모델을 그립니다. 없거나 불러오지 못하면 기본 시계입니다. 방향·크기·압축·출처는 [3D 시계 모델 바꾸기](3D_MODELS.md)에 있습니다.
 - 시퀀스는 `pnpm sequence`가 개발 서버의 `/render/` 페이지에서 프레임마다 투명 PNG(1080px)를 받아 sharp로 줄여 저장합니다. 큰 프레임(`public/sequence/lg`, 960px)은 AVIF만, 작은 프레임(`sm`, 540px)은 AVIF와 WebP를 두고, AVIF를 못 읽는 브라우저는 작은 WebP를 씁니다. 192장 중 앞 128장은 2.8125°씩 한 바퀴, 뒤 64장은 3/4 각도로 돌며 분해됩니다. 모델을 바꾸면 다시 만듭니다. (실행 중에 `vite.config.ts`를 고치면 서버가 다시 시작되어 멈춥니다)
 - 인트로 라인업은 `pnpm lineup`이 같은 렌더 페이지(`__renderLineup`)에서 `LINEUP`(`model/lineup.ts`, 문자판 4 × 케이스 3을 한 번씩, 12시는 기본 조합)의 조합마다 정면에서 크라운 쪽으로 살짝 돌린 투명 PNG를 받아, 가운데 66%를 잘라 256px AVIF·WebP로 저장합니다(`public/lineup`). 렌더 페이지 열기는 시퀀스와 함께 `scripts/lib/render-page.mjs`를 씁니다. 모델이나 견본 색을 바꾸면 시퀀스와 함께 다시 만듭니다.
@@ -87,17 +81,34 @@ GitHub Pages는 없는 주소에 `404.html`을 돌려주므로 따로 설정하�
 | 성능          | `e2e/perf.spec.ts`                     | 3D 화면(구성기·편집기 무대)의 Web Vitals(LCP·CLS·INP)와 프레임                                                                                                                                                                                                                                                                    |
 | 성능 · 크기   | `lighthouserc.cjs`, `.size-limit.json` | 페이지 네 곳(홈은 인트로 없이·인트로를 따로)의 접근성·권장사항·SEO 점수와 레이아웃 이동, 첫 화면 JS·3D·Worker·CSS·시퀀스 용량 예산                                                                                                                                                                                                |
 
-오프라인 검사(`e2e/offline.spec.ts`)는 localhost 밖 요청을 모두 끊은 채 모든 페이지와 주요 상태(쇼케이스 첫 화면·인트로·공유 주소·`?debug`, 편집기 소개, 스튜디오 재생, 성능 비교, 404, Storybook)가 내용과 함께 뜨고 axe를 통과하는지, 바깥 요청과 콘솔 오류가 없는지 Chromium·WebKit 데스크톱·모바일에서 봅니다. 이어서 Chromium 데스크톱에서 서비스 워커를 켜고 한 번 들어온 뒤 localhost까지 끊어(다시 방문) 모든 페이지가 뜨는지 봅니다.
+오프라인 검사(`e2e/offline.spec.ts`)는 두 가지를 봅니다.
 
-서비스 워커는 `scripts/service-worker.js`를 원본으로 빌드가 끝날 때(`vite.config.ts`의 `serviceWorker` 플러그인) 미리 받을 파일 목록과 버전(파일 내용 해시)을 넣어 `dist/sw.js`로 씁니다. 페이지·해시 없는 이미지는 네트워크 먼저(끊기면 저장한 것), 해시가 든 `assets/`는 저장한 것 먼저이고, 캐시 이름은 `crimson-arc:sw-`로 시작하며 범위 밖과 `storybook/`은 맡지 않습니다. 개발 서버와 다른 E2E에서는 등록하지 않습니다(`playwright.config.ts`의 `serviceWorkers: 'block'`). 서비스 워커는 페이지를 다 읽은 뒤 등록되므로 그 전에 받은 첫 화면 시퀀스 프레임은 워커를 거치지 않습니다. 처음 들어온 페이지가 맡겨지면 이미 받은 같은 출처 자료 주소를 워커에 보내고(`cache-loaded` 메시지, `src/app/lib/serviceWorker.ts`), 워커는 그중 시퀀스·라인업 이미지를 받아 둡니다. 다시 방문 E2E는 `sw.js` 응답을 첫 화면 프레임을 다 받을 때까지 붙잡아 이 경우를 늘 재현합니다.
+- **바깥 요청 없이 뜨는지:** localhost 밖 요청을 모두 끊고 모든 페이지와 주요 상태(쇼케이스 첫 화면·인트로·공유 주소·`?debug`, 편집기 소개, 스튜디오 재생, 성능 비교, 404, Storybook)가 내용과 함께 뜨고 axe를 통과하는지, 바깥 요청과 콘솔 오류가 없는지(Chromium·WebKit 데스크톱·모바일).
+- **다시 방문:** Chromium 데스크톱에서 서비스 워커를 켜고 한 번 들어온 뒤 localhost까지 끊어도 모든 페이지가 뜨는지.
+
+서비스 워커:
+
+- **만들기:** `scripts/service-worker.js`가 원본이고, 빌드가 끝날 때(`vite.config.ts`의 `serviceWorker` 플러그인) 미리 받을 파일 목록과 버전(파일 내용 해시)을 넣어 `dist/sw.js`로 씁니다.
+- **받는 순서:** 페이지·해시 없는 이미지는 네트워크 먼저(끊기면 저장한 것), 해시가 든 `assets/`는 저장한 것 먼저입니다. 캐시 이름은 `crimson-arc:sw-`로 시작하고, 범위 밖과 `storybook/`은 맡지 않습니다.
+- **등록:** 개발 서버와 다른 E2E에서는 등록하지 않습니다(`playwright.config.ts`의 `serviceWorkers: 'block'`).
+- **등록 전에 받은 자료:** 서비스 워커는 페이지를 다 읽은 뒤 등록되므로 그 전에 받은 첫 화면 시퀀스 프레임은 워커를 거치지 않습니다. 그래서 처음 들어온 페이지가 맡겨지면 이미 받은 같은 출처 자료 주소를 워커에 보내고(`cache-loaded` 메시지, `src/app/lib/serviceWorker.ts`), 워커는 그중 시퀀스·라인업 이미지를 받아 둡니다. 다시 방문 E2E는 `sw.js` 응답을 첫 화면 프레임을 다 받을 때까지 붙잡아 이 경우를 늘 재현합니다.
 
 ### 품질 검사
 
 - **한 번에:** `pnpm check`가 CI와 같은 검사를 차례로 돌립니다(`check:static` → `check:build` → `test:e2e` → `test:visual` → `lhci`).
 - **단위 테스트 설정:** `vitest.config.ts`는 `vmThreads` 풀로 jsdom을 워커마다 한 번만 만들고, React Three Fiber·drei·test-renderer와 drei가 부르는 maath·troika를 ESM 판으로 풉니다(별칭·`mainFields`·`server.deps.inline`). CJS 판이 섞이면 `require("three")` 경고가 나고 three가 두 벌 올라갑니다. jsdom에 없는 브라우저 API(`matchMedia`·옵저버·`performance.getEntriesByType`)는 `vitest.setup.ts`에서 채웁니다(1.3.1).
 - **커버리지:** `pnpm test:coverage`(`@vitest/coverage-v8`). 로직 계층(`src/shared/lib`, `src/*/*/model`, `src/*/*/api`)은 문장·분기·함수·줄 80%, 전체는 `vitest.config.ts`의 기준선(1.1.7에 잰 값) 아래로 내려가면 실패합니다. `pnpm coverage:summary`가 표를 찍고, CI에서는 실행 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다.
-- **화면 비교:** `pnpm test:visual`(`playwright.visual.config.ts`). 글꼴 렌더링이 운영체제마다 달라 기준 이미지는 Linux용 Playwright 공식 이미지(`mcr.microsoft.com/playwright`)에서 만들고, macOS에서는 같은 이미지를 Docker로 띄워 돌립니다(`scripts/visual.mjs`). 동작 줄이기·CSS 전환 끄기·고정 시각으로 멈추고 캔버스·WebGL은 숨깁니다(바탕과 글자만 비교). WebGL 컨텍스트가 하나라도 있으면 CI의 헤드리스 Chromium(SwiftShader)이 화면 찍기에 답하지 않아 시간 제한을 넘기므로, 주요 화면은 WebGL이 없는 브라우저처럼 열어(구성기는 '3D를 그리지 못했습니다' 안내) 찍습니다. 3D가 화면 대부분이거나 3D를 따라 DOM이 매 프레임 움직이는 스토리(WatchModel·WatchLighting·WatchStage·Colors·EditorPage)와 편집기 소개 페이지, 동작 줄이기에서 열리지 않는 인트로는 비교하지 않습니다. 화면을 일부러 바꿨으면 `pnpm test:visual --update-snapshots`로 다시 만들거나, 기준 이미지를 지우고 CI를 돌려 실패 아티팩트 `visual-report`의 `e2e/__screenshots__`를 받아 커밋합니다.
-- **성능:** `e2e/perf.spec.ts`가 web-vitals로 LCP ≤ 4초·INP ≤ 500ms('나쁨' 경계)·CLS ≤ 0.1에서 실패하고, '좋음'(LCP 2.5초·INP 200ms)을 넘으면 경고로 남깁니다. 프레임은 움직임을 멈춘·켠 상태의 평균 FPS·가장 긴 프레임을 기록하고 계속 그리는지만 확인합니다. 편집기 무대의 INP만은 CI에서도 경고로 남깁니다(2026-12-23 결정, Chromium 161의 SwiftShader에서 클릭 뒤 화면 표시 지연만 1\~10초로 늘고 메인 스레드 일은 없음). 구성기 INP는 그대로 막습니다. CI의 소프트웨어 WebGL(SwiftShader)은 큰 캔버스 합성만으로 초당 1\~2프레임이라 FPS 숫자로는 막지 않습니다. 측정값은 리포트의 annotations에 남습니다. Lighthouse CI·size-limit 기준은 그대로입니다.
+- **화면 비교:** `pnpm test:visual`(`playwright.visual.config.ts`).
+  - 글꼴 렌더링이 운영체제마다 달라 기준 이미지는 Linux용 Playwright 공식 이미지(`mcr.microsoft.com/playwright`)에서 만듭니다. macOS에서는 같은 이미지를 Docker로 띄워 돌립니다(`scripts/visual.mjs`).
+  - 동작 줄이기·CSS 전환 끄기·고정 시각으로 멈추고 캔버스·WebGL은 숨깁니다(바탕과 글자만 비교).
+  - WebGL 컨텍스트가 하나라도 있으면 CI의 헤드리스 Chromium(SwiftShader)이 화면 찍기에 답하지 않아 시간 제한을 넘깁니다. 그래서 주요 화면은 WebGL이 없는 브라우저처럼 열어(구성기는 '3D를 그리지 못했습니다' 안내) 찍습니다.
+  - 비교하지 않는 것: 3D가 화면 대부분이거나 3D를 따라 DOM이 매 프레임 움직이는 스토리(WatchModel·WatchLighting·WatchStage·Colors·EditorPage), 편집기 소개 페이지, 동작 줄이기에서 열리지 않는 인트로.
+  - 화면을 일부러 바꿨으면 `pnpm test:visual --update-snapshots`로 다시 만들거나, 기준 이미지를 지우고 CI를 돌려 실패 아티팩트 `visual-report`의 `e2e/__screenshots__`를 받아 커밋합니다.
+- **성능:** `e2e/perf.spec.ts`가 web-vitals로 잽니다. 측정값은 리포트의 annotations에 남습니다.
+  - LCP 4초·INP 500ms('나쁨' 경계)·CLS 0.1을 넘으면 실패, '좋음'(LCP 2.5초·INP 200ms)을 넘으면 경고입니다.
+  - 편집기 무대의 INP만은 CI에서도 경고입니다(2026-12-23 결정, Chromium 161의 SwiftShader에서 클릭 뒤 화면 표시 지연만 1\~10초로 늘고 메인 스레드 일은 없음). 구성기 INP는 그대로 막습니다.
+  - 프레임은 움직임을 멈춘·켠 상태의 평균 FPS·가장 긴 프레임을 기록하고 계속 그리는지만 확인합니다. CI의 소프트웨어 WebGL(SwiftShader)은 큰 캔버스 합성만으로 초당 1\~2프레임이라 FPS 숫자로는 막지 않습니다.
+  - Lighthouse CI·size-limit 기준은 그대로입니다.
 - **접근성:** 화면마다의 axe에 더해 `e2e/a11y.spec.ts`가 페이지 전체와 사용자가 만드는 상태(움직임 멈춤, 메뉴 펼침, 파일 열기 오류·성공, 숨긴 레이어 알림, 재생 중)를, `e2e/storybook.spec.ts`가 모든 스토리를 검사합니다.
 
 CI(`.github/workflows/ci.yml`)는 바뀐 파일을 나눈 뒤 `check:static`과 `check:build`를 함께 돌리고, 빌드 결과(`dist` 아티팩트)를 받아 E2E(샤드 3개)·화면 비교(Playwright 컨테이너)·Lighthouse를 나란히 돌립니다. 문서만 바뀌면 `check:static`만 돕니다. pnpm 저장소·Vitest·Vite·Storybook·Playwright 브라우저는 캐시하고, 같은 브랜치의 이전 실행은 취소합니다. 실패하면 Playwright 리포트·차이 이미지·Lighthouse 리포트를 7일 보관으로 올립니다. CI에는 GPU가 없어 소프트웨어 WebGL(SwiftShader)을 쓰므로 Lighthouse 성능 점수는 경고만 냅니다.
@@ -110,7 +121,7 @@ E2E를 WebKit으로도 돌려 찾은 차이와 대응입니다.
 - Safari는 마우스로 누른 버튼에 초점을 주지 않습니다. 대화상자는 열 때 `activeElement`가 `body`면 마지막으로 누른 대화형 요소로 초점을 돌려줍니다.
 - 비공개 창(과 Playwright WebKit)은 IndexedDB에 Blob을 넣지 못합니다. 페이지 사이에 넘기는 파일은 바이트(ArrayBuffer)와 이름·형식만 저장합니다(`shared/lib/storage`).
 - 텍스트 입력 칸의 기본 폭이 Chromium보다 넓어 그리드 칸을 밀어냅니다. 패널은 `minmax(0, 1fr)`과 `min-width: 0`으로 줄어들 수 있게 둡니다.
-- 새로고침·뒤로 가기에서 스크롤 위치를 스스로 되돌리지 못하고, 문서를 읽는 동안(DOMContentLoaded 전) `performance.getEntriesByType('navigation')`이 비어 있습니다. 옮긴 직후 맨 위로 되돌리는 경우도 있어 `useScrollRestoration`이 1.5초 동안 다시 맞춥니다(배포 절의 '구간 주소와 스크롤 위치').
+- 새로고침·뒤로 가기에서 스크롤 위치를 스스로 되돌리지 못하고, 문서를 읽는 동안(DOMContentLoaded 전) `performance.getEntriesByType('navigation')`이 비어 있습니다. 옮긴 직후 맨 위로 되돌리는 경우도 있어 `useScrollRestoration`이 1.5초 동안 다시 맞춥니다(아래 '구간 주소와 스크롤 위치').
 - 스크롤 앵커링으로, 위쪽 내용 높이가 바뀌면 스크롤 위치도 그만큼 옮깁니다. 글꼴 로딩 화면이 기다리지 않는 제목·숫자용 글꼴이 늦게 오면 되돌린 위치가 밀려(새로고침 4000 → 4026, `#colors`가 머리글 아래 72px → 71px), 페이지 글꼴을 모두 받은 뒤까지 문서 크기 변화를 지켜보며 다시 맞춥니다.
 - 미리보기 서버(vite preview)는 `Cache-Control: no-cache`를 고정으로 보내, WebKit은 미리 받은 글꼴을 쓰기 전에 다시 받습니다. 운영(GitHub Pages, `max-age=600`)에서는 한 번만 받으므로 그 E2E는 Chromium에서만 셉니다.
 
@@ -121,21 +132,15 @@ E2E를 WebKit으로도 돌려 찾은 차이와 대응입니다.
 - 같은 환경에서 `--ignore-gpu-blocklist`만 주면 Chromium이 SwiftShader를 진짜 GPU처럼 다뤄 2D 캔버스(첫 화면 시퀀스·입자)와 페이지 래스터까지 같은 소프트웨어 GPU로 보냅니다. 그러면 새 WebGL 컨텍스트의 첫 셰이더 연결(`getProgramInfoLog` 등 동기 호출)이 그 일 뒤에서 2~30초 기다려 메인 스레드가 멈추고, 그동안 캔버스가 DOM에 보이지 않아 3D를 기다리는 E2E가 시간 제한을 넘깁니다. 그래서 E2E는 `--disable-accelerated-2d-canvas`·`--disable-gpu-rasterization`으로 2D 캔버스·래스터를 CPU에 두고 소프트웨어 GPU에는 WebGL만 맡깁니다(GPU가 없는 실제 기기와 같은 구성). `e2e/perf.spec.ts`가 구성기 3D가 붙는 동안 가장 긴 작업이 2초를 넘지 않는지 봅니다.
 - 같은 환경에서 캔버스를 계속 그리는 쇼케이스 첫 화면은, 같은 컨텍스트에 새 페이지를 열었다 닫으면 그 뒤 20~48초 동안 화면을 그리지 않고 Playwright 명령에도 답하지 않습니다. axe의 기본 방식이 결과를 모으려고 빈 페이지를 열므로, E2E의 `axeViolations`(`e2e/helpers.ts`)는 페이지 안에서 도는 legacy mode를 씁니다(규칙·범위·같은 출처 iframe 검사는 같음).
 
-## 배포
+## 구간 주소와 스크롤 위치
 
-`main`에 올라오면 `.github/workflows/pages.yml`이 `BASE_PATH=/TheCrimsonArc/`로 사이트와 Storybook을 함께 빌드해 GitHub Pages에 올립니다. 주소는 `import.meta.env.BASE_URL`을 기준으로 만들므로(`shared/config`의 `ROUTES`, `sequenceFrameUrl`) 하위 경로에서도 맞습니다.
+내용을 자바스크립트가 그리므로, 브라우저는 내용이 생기기 전에 `#구간` 찾기와 스크롤 위치 되돌리기를 끝내 버립니다. 쇼케이스와 편집기 소개는 `useScrollRestoration`(`shared/lib/scroll`)이 대신 맞춥니다.
 
-빌드 작업과 배포 작업을 나누고, 아티팩트 이름에 시도 번호를 붙여(`github-pages-<시도>`) 다시 실행해도 같은 이름이 둘 생기지 않게 했습니다. 배포 작업은 아티팩트가 목록에 정확히 하나 보일 때까지 기다린 뒤 `deploy-pages`를 부릅니다(올린 직후 목록에 안 보여 'Found 0 artifacts'로 실패하던 문제). 진행 중인 배포는 취소하지 않습니다(`cancel-in-progress: false`).
-
-- 사이트: https://ryushin01.github.io/TheCrimsonArc/
-- 편집기 소개 · 스튜디오 · 성능 비교: `/editor/`, `/studio/`, `/bench/`
-- Storybook: https://ryushin01.github.io/TheCrimsonArc/storybook/
-
-같은 출처(`ryushin01.github.io`)를 다른 프로젝트와 함께 쓰므로, 브라우저 저장소 키는 `crimson-arc:`로 시작하고 IndexedDB 이름도 `crimson-arc`로 구분합니다.
-
-### 구간 주소와 스크롤 위치
-
-내용을 자바스크립트가 그리므로, 브라우저는 내용이 생기기 전에 `#구간` 찾기와 스크롤 위치 되돌리기를 끝내 버립니다. 쇼케이스와 편집기 소개는 `useScrollRestoration`(`shared/lib/scroll`)으로 글꼴 로딩 화면이 끝난 뒤 다른 페이지에서 온 `#구간`으로 가고, 새로고침·뒤로 가기면 떠날 때 `sessionStorage`(`crimson-arc:scroll:경로#구간`)에 저장한 위치로 돌아갑니다. 브라우저가 이미 옮겼으면 건드리지 않고, 옮긴 직후 WebKit이 맨 위로 되돌리면 1.5초 동안 다시 맞춥니다(사용자가 움직이면 그만둠). WebKit은 문서를 읽는 동안 탐색 기록(`performance.getEntriesByType('navigation')`)이 비어 있어 `performance.navigation`으로 대신합니다. 되돌린 뒤에는 글꼴 로딩 화면이 기다리지 않는 제목·숫자용 글꼴(Electrolize·JetBrains Mono)이 늦게 와 위쪽 높이가 바뀌는 경우가 있어, 페이지 글꼴(`document.fonts`)을 모두 받은 뒤 1.5초까지 문서 크기 변화(`ResizeObserver`)를 지켜보며 다시 맞춥니다(최대 10초). 사용자가 휠·터치·키·클릭을 쓰면 바로 그만두고, 입력 없이 움직인 경우(창 스크롤바 끌기, 스크린 리더의 이동)도 '문서 높이는 그대로인데 위치가 바뀐 것'으로 알아채 그만둡니다. 높이가 바뀌며 밀린 것은 스크롤 앵커링이므로 다시 맞춥니다. `#구간`으로 왔을 때 브라우저가 이미 옮겼더라도 그 구간 윗선이 머리글 여백에서 32px 안이면 옮기지는 않고 같은 방식으로 지켜봅니다.
+- **언제 어디로:** 글꼴 로딩 화면이 끝난 뒤, 다른 페이지에서 온 `#구간`으로 가거나 새로고침·뒤로 가기면 떠날 때 `sessionStorage`(`crimson-arc:scroll:경로#구간`)에 저장한 위치로 돌아갑니다. 브라우저가 이미 옮겼으면 건드리지 않습니다.
+- **WebKit:** 옮긴 직후 맨 위로 되돌리면 1.5초 동안 다시 맞춥니다. 문서를 읽는 동안 탐색 기록(`performance.getEntriesByType('navigation')`)이 비어 있어 `performance.navigation`으로 대신합니다.
+- **늦게 오는 글꼴:** 글꼴 로딩 화면이 기다리지 않는 제목·숫자용 글꼴(Electrolize·JetBrains Mono)이 늦게 와 위쪽 높이가 바뀔 수 있습니다. 페이지 글꼴(`document.fonts`)을 모두 받은 뒤 1.5초까지 문서 크기 변화(`ResizeObserver`)를 지켜보며 다시 맞춥니다(최대 10초). 높이가 바뀌며 밀린 것(스크롤 앵커링)은 다시 맞춥니다.
+- **그만두는 때:** 사용자가 휠·터치·키·클릭을 쓰면 바로 그만둡니다. 입력 없이 움직인 경우(창 스크롤바 끌기, 스크린 리더의 이동)도 '문서 높이는 그대로인데 위치가 바뀐 것'으로 알아채 그만둡니다.
+- **이미 옮겨진 `#구간`:** 그 구간 윗선이 머리글 여백에서 32px 안이면 옮기지는 않고 같은 방식으로 지켜봅니다.
 
 첫 화면 인트로는 `#구간`·조합 주소(`?dial=…` 등, `hasSharedConfig`)·새로고침·뒤로 가기에서 열지 않아(`shouldShowIntro`, `navigationType`) 이 위치 되살리기와 겹치지 않습니다. 열려 있는 동안은 `html[data-intro]`로 스크롤을 잠그고 lenis를 켜지 않으며, 닫힌 뒤에는 이어지는 관성 휠·키 반복이 첫 화면을 내리지 않게 입력이 잠깐 끊길 때까지 막습니다.
 
