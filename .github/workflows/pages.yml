@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     name: 빌드
+    # 수동 실행(Run workflow)으로 다른 브랜치를 골라도 운영에 올라가지 않게 main에서만 돕니다.
+    # 배포 작업은 이 작업이 건너뛰면 함께 건너뜁니다(github-pages 환경의 브랜치 정책과 이중으로 막음).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       artifact: ${{ steps.artifact.outputs.name }}
@@ -75,3 +78,14 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact }}
+      # 배포가 성공으로 끝나도 주소가 실제로 열리는지는 따로 봅니다(CDN 반영이 늦을 수 있어 몇 번 다시 시도).
+      - name: 운영 주소 응답 확인
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base="${PAGE_URL%/}/"
+          for path in "" editor/ studio/ bench/ storybook/; do
+            curl --fail --silent --show-error --location --output /dev/null \
+              --retry 6 --retry-delay 10 --retry-all-errors "$base$path"
+            echo "$base$path: 200"
+          done

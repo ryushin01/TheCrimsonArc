@@ -10,7 +10,7 @@
 | 운영 | https://ryushin01.github.io/TheCrimsonArc/storybook/                     | 같은 워크플로가 Storybook을 함께 빌드                               |
 | 로컬 | http://localhost:5173(`pnpm dev`), http://localhost:4173(`pnpm preview`) | 미리보기 배포는 없음                                                |
 
-환경 변수는 `BASE_PATH`(배포는 `/TheCrimsonArc/`)뿐이고 비밀값은 없습니다. Actions에서 **Run workflow**로 `main`을 수동 배포할 수 있습니다.
+환경 변수는 `BASE_PATH`(배포는 `/TheCrimsonArc/`)뿐이고 비밀값은 없습니다. Actions에서 **Run workflow**로 `main`을 수동 배포할 수 있습니다. 다른 브랜치를 고르면 빌드·배포 작업이 건너뜁니다(워크플로의 `main` 조건과 `github-pages` 환경의 브랜치 정책).
 
 ## 배포 전 점검
 
@@ -20,7 +20,7 @@
 
 ## 배포 뒤 확인
 
-- 사이트, `/editor/`, `/studio/`, `/bench/`, `/storybook/`이 200인지 확인합니다(`curl -I`).
+- 배포 작업의 마지막 단계가 사이트, `/editor/`, `/studio/`, `/bench/`, `/storybook/`이 200인지 확인하고, 아니면 배포 실행이 실패합니다. 손으로 볼 때는 `curl -I`를 씁니다.
 - 병합 직후 'Found 0 artifacts'로 실패하면 Actions에서 다시 실행합니다(배포 작업이 아티팩트가 하나 보일 때까지 기다리도록 이미 고쳐 두었습니다).
 
 ## 되돌리기
