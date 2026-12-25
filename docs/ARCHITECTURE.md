@@ -4,24 +4,20 @@
 
 서버가 없는 정적 웹 앱입니다. Vite 8이 다중 페이지 HTML을 빌드하고, 브라우저에서 React 19가 화면을, Canvas 2D(OffscreenCanvas + Web Worker)와 three.js(React Three Fiber)가 시계 이미지·입자·3D를 그립니다.
 
-| 주소       | 진입점                          | 페이지                                       |
-| ---------- | ------------------------------- | -------------------------------------------- |
-| `/`        | `src/app/entries/home.tsx`      | `pages/home` 시계 쇼케이스                   |
-| `/editor/` | `src/app/entries/editor.tsx`    | `pages/editor` 프레임 애니메이션 편집기 소개 |
-| `/studio/` | `src/app/entries/studio.tsx`    | `pages/studio` 픽셀 애니메이션 스튜디오      |
-| `/bench/`  | `src/app/entries/bench.tsx`     | `pages/bench` Canvas·DOM·SVG 성능 비교       |
-| 없는 주소  | `src/app/entries/not-found.tsx` | `pages/not-found`(`404.html`)                |
-
-`/render/`(`pages/render`)는 시퀀스 이미지 생성용이라 배포에 없습니다. 라우터 라이브러리는 쓰지 않습니다.
+페이지는 `/`(쇼케이스), `/editor/`, `/studio/`, `/bench/`, `404.html` 다섯이고 라우터 라이브러리는 쓰지 않습니다. `/render/`(`pages/render`)는 시퀀스 이미지 생성용이라 배포에 없습니다. 주소별 HTML·진입점 표는 [개발 가이드](DEVELOPMENT.md#페이지와-진입점)에 있습니다.
 
 ## 계층(FSD v2.1)
 
-`app` → `pages` → `widgets` → `features` → `entities` → `shared` 순서이고 Steiger(`pnpm lint:fsd`)가 층 규칙, 공개 API(`index.ts`), 슬라이스 간 import를 검사합니다.
+`app` → `pages` → `widgets` → `features` → `entities` → `shared` 순서입니다.
 
-- `entities`: `watch`(설정·시각·분해 위치·시퀀스 주소, three.js 모델과 조명), `artwork`
-- `features`: `export-artwork`, `import-image`(편집기 소개와 스튜디오가 함께 씀)
-- `widgets`: 머리글·바닥글
-- `shared`: `lib`(canvas, frame-loop, particles, gif, pixel, scroll, storage …), `ui`, `config`
+- **app**: 진입점(`entries`), 전역 스타일(`styles`: 글꼴, 토큰, 기본값)
+- **pages**: 한 페이지에서만 쓰는 코드. 시계 쇼케이스의 섹션·렌더러·Worker, 편집기 소개의 섹션·3D 무대, 스튜디오의 편집기 UI·상태
+- **widgets**: 모든 페이지가 함께 쓰는 머리글(`actions` 자리에 페이지 전용 버튼)과 바닥글
+- **features**: 편집기 소개와 스튜디오가 함께 쓰는 내보내기(`export-artwork`)와 가져오기(`import-image`)
+- **entities**: 시계 `watch`(설정·시각·분해 위치·시퀀스 주소, three.js 모델과 조명), 작품 `artwork`
+- **shared**: `lib`(canvas, frame-loop, preload, particles, gif, pixel, math, scroll, motion, pointer, viewport, fonts, storage …), `ui`, `config`
+
+`pnpm lint:fsd`(Steiger)가 층 규칙, 공개 API(`index.ts`), 슬라이스 간 import를 검사합니다. `package.json`의 `sideEffects`에 CSS와 `src/app`만 두어, 공개 API가 내보내는 3D 모델처럼 쓰지 않는 것은 번들에서 빠집니다.
 
 ## 렌더링
 
@@ -37,7 +33,7 @@
 
 ## 배포 구조
 
-GitHub Pages에 `main` 푸시마다 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md)와 [개발 가이드](DEVELOPMENT.md#배포).
+GitHub Pages에 `main` 푸시마다 배포합니다. 자세히는 [배포](DEPLOYMENT.md)에 있습니다.
 
 ## 주요 흐름
 

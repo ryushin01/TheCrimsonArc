@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/TheCrimsonArc/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-1.3.3-8b0000)
-![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
+![Storybook](https://img.shields.io/badge/Storybook-11-FF4785?logo=storybook&logoColor=white)
 
 세계 최초의 특수합금 무브먼트 애쉬 코어(Ash Core)를 품은 가상의 기계식 파일럿 워치 **The Crimson Arc A-01**을 소개하는 스크롤·마우스 반응형 브랜드 쇼케이스입니다. 열두 조합이 공전하는 조디악 다이얼 인트로, 로딩과 빛나는 제목, 360도 회전·분해 이미지 시퀀스, 수천 개의 입자, 색을 바꾸는 3D 구성기를 HTML5 Canvas로 그렸습니다.
 
 **[데모 바로 보기](https://ryushin01.github.io/TheCrimsonArc/)** · [편집기 소개](https://ryushin01.github.io/TheCrimsonArc/editor/) · [스튜디오](https://ryushin01.github.io/TheCrimsonArc/studio/) · [성능 비교](https://ryushin01.github.io/TheCrimsonArc/bench/) · [Storybook](https://ryushin01.github.io/TheCrimsonArc/storybook/index.html) · 주소에 `?debug`를 붙이면 lil-gui 디버그 패널이 열린 채로 시작합니다.
 
-> **프로젝트 상태:** 1.1.3까지 만든 **개인 프로젝트**입니다. The Crimson Arc는 가상의 제품이며 판매하지 않습니다. 시계는 SINN EZM 3의 각진 케이스를 바탕으로 파일럿 워치의 관례(12시 삼각형 문자판, 6시 크로노그래프, 3시 양파 크라운, 리벳 블랙 가죽 스트랩)를 따라 three.js로 직접 만들었고, 실제 브랜드의 로고·이름은 쓰지 않았습니다. 0.1.0의 프레임 애니메이션 편집기 소개는 `/editor/`로 옮겼습니다.
+> **프로젝트 상태:** 판매하지 않는 **개인 프로젝트**이고, The Crimson Arc는 가상의 제품입니다. 시계는 SINN EZM 3의 각진 케이스를 바탕으로 파일럿 워치의 관례(12시 삼각형 문자판, 6시 크로노그래프, 3시 양파 크라운, 리벳 블랙 가죽 스트랩)를 따라 three.js로 직접 만들었고, 실제 브랜드의 로고·이름은 쓰지 않았습니다. 0.1.0의 프레임 애니메이션 편집기 소개는 `/editor/`에 있습니다.
 
 ## 목차
 
@@ -93,21 +93,27 @@ pnpm install
 pnpm dev    # http://localhost:5173 (편집기 소개 /editor/, 스튜디오 /studio/, 성능 비교 /bench/)
 ```
 
-`.env`나 비밀값 없이 바로 실행됩니다. 시계 이미지 시퀀스, 3D 조명, 글꼴은 모두 저장소에 들어 있고 바깥 API·CDN·분석 도구를 쓰지 않으므로, 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 페이지를 그대로 볼 수 있습니다. 바깥 주소는 저장소 링크와 공유 미리보기 주소뿐입니다.
+- **`.env`·비밀값 없이 바로 실행됩니다.** 시계 이미지 시퀀스, 3D 조명, 글꼴이 모두 저장소에 있고 바깥 API·CDN·분석 도구를 쓰지 않습니다(바깥 주소는 저장소 링크와 공유 미리보기 주소뿐).
+- **오프라인:** 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 페이지를 볼 수 있습니다. 배포본은 서비스 워커(`dist/sw.js`, 빌드할 때 만듦)가 처음 들어올 때 모든 페이지의 HTML·JS·CSS·글꼴·아이콘을 받아 두어, 한 번 들어온 뒤에는 끊겨도 그대로 뜹니다(본 시퀀스·라인업 이미지도 남겨 둠, 인터넷이 될 때는 늘 새 배포를 받음). Storybook은 서비스 워커가 맡지 않습니다.
+- **설치:** 웹 앱 매니페스트가 있어 홈 화면에 설치할 수 있습니다.
 
-배포본은 서비스 워커(`dist/sw.js`, 빌드할 때 만듦)가 처음 들어올 때 모든 페이지의 HTML·JS·CSS·글꼴·아이콘을 받아 두므로, 한 번 들어온 뒤에는 인터넷이 끊겨도 쇼케이스·편집기 소개·스튜디오·성능 비교·공유 주소가 그대로 뜹니다(본 시퀀스·라인업 이미지도 남겨 둠, 인터넷이 될 때는 늘 새 배포를 받음). 웹 앱 매니페스트가 있어 홈 화면에 설치할 수 있습니다. Storybook은 서비스 워커가 맡지 않습니다.
+| 명령                                  | 설명                                                    |
+| ------------------------------------- | ------------------------------------------------------- |
+| `pnpm build` / `build:all`            | 프로덕션 빌드 / Storybook(`dist/storybook`) 포함        |
+| `pnpm storybook`                      | Storybook 개발 서버 (`http://localhost:6006`)           |
+| `pnpm preview`                        | 빌드 결과 미리보기 (`http://localhost:4173`)            |
+| `pnpm format:check` / `format`        | Prettier 검사 / 정리                                    |
+| `pnpm lint` / `lint:css` / `lint:fsd` | ESLint / Stylelint / FSD(Steiger)                       |
+| `pnpm typecheck`                      | 타입 검사                                               |
+| `pnpm test` / `test:coverage`         | 단위·컴포넌트 테스트 / 커버리지 기준 검사               |
+| `pnpm test:e2e` / `test:visual`       | 프로덕션 빌드 E2E / 화면 비교 (먼저 `build:all`)        |
+| `pnpm check`                          | CI와 같은 검사 전부                                     |
+| `pnpm size` / `lhci`                  | 번들·시퀀스 용량 예산 / Lighthouse CI                   |
+| `pnpm sequence`                       | 시계 이미지 시퀀스 192장 다시 만들기 (AVIF·WebP)        |
+| `pnpm lineup`                         | 인트로 다이얼의 A-01 열두 조합 다시 만들기 (AVIF·WebP)  |
+| `pnpm screenshots`                    | README 화면·공유 이미지 다시 찍기 (`preview`를 띄운 뒤) |
 
-| 명령                                   | 설명                                                   |
-| -------------------------------------- | ------------------------------------------------------ |
-| `pnpm build` / `build:all`             | 프로덕션 빌드 / Storybook(`dist/storybook`) 포함       |
-| `pnpm storybook`                       | Storybook 개발 서버 (`http://localhost:6006`)          |
-| `pnpm lint` / `lint:fsd` / `typecheck` | ESLint / FSD(Steiger) / 타입 검사                      |
-| `pnpm test` / `test:coverage`          | 단위·컴포넌트 테스트 / 커버리지 기준 검사              |
-| `pnpm test:e2e` / `test:visual`        | 프로덕션 빌드 E2E / 화면 비교 (먼저 `build:all`)       |
-| `pnpm check`                           | CI와 같은 검사 전부                                    |
-| `pnpm size` / `lhci`                   | 번들·시퀀스 용량 예산 / Lighthouse CI                  |
-| `pnpm sequence`                        | 시계 이미지 시퀀스 192장 다시 만들기 (AVIF·WebP)       |
-| `pnpm lineup`                          | 인트로 다이얼의 A-01 열두 조합 다시 만들기 (AVIF·WebP) |
+검사 단계와 CI 구성은 [개발 가이드](docs/DEVELOPMENT.md#테스트와-품질)에 있습니다.
 
 ## 프로젝트 구조
 
@@ -127,30 +133,27 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 
 ## 문서
 
-| 문서                                           | 내용                                                                      |
-| ---------------------------------------------- | ------------------------------------------------------------------------- |
-| [개발 가이드](docs/DEVELOPMENT.md)             | 페이지 구성, 구간별 렌더러, 시계 모델과 시퀀스 생성, 접근성, 테스트, 배포 |
-| [3D 시계 모델 바꾸기](docs/3D_MODELS.md)       | glTF를 폴더에 넣어 시계 모델 바꾸기, 방향·크기·압축·출처 기록             |
-| [아키텍처](docs/ARCHITECTURE.md)               | 구성, 계층, 렌더링, 저장소, 결정 기록(ADR)                                |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 첫 방문·인트로, 스크롤 시퀀스, 구성기·공유 주소, 스튜디오 인계, 오프라인  |
-| [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 색·글꼴·모양 토큰, 공용 컴포넌트                                          |
-| [Canvas 렌더링 노트](docs/canvas.md)           | 왜 Canvas인가, 방식별 성능 비교, DPR·OffscreenCanvas·루프 문제 해결       |
-| [배포](docs/DEPLOYMENT.md)                     | 환경, 배포 전 점검, 되돌리기                                              |
-| [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 문제별 조치                                                    |
-| [보안 정책](SECURITY.md)                       | 제보 방법, 비밀값, 외부 입력·저장소                                       |
-| [로드맵](ROADMAP.md)                           | 버전별 흐름과 다음 후보                                                   |
-| [버전 기록](CHANGELOG.md)                      | 버전별 변경 내용                                                          |
+| 문서                                           | 내용                                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| [개발 가이드](docs/DEVELOPMENT.md)             | 페이지 구성, 구간별 렌더러, 시계 모델과 시퀀스 생성, 접근성, 테스트, 스크롤 위치 |
+| [3D 시계 모델 바꾸기](docs/3D_MODELS.md)       | glTF를 폴더에 넣어 시계 모델 바꾸기, 방향·크기·압축·출처 기록                    |
+| [아키텍처](docs/ARCHITECTURE.md)               | 구성, 계층, 렌더링, 저장소, 결정 기록(ADR)                                       |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 첫 방문·인트로, 스크롤 시퀀스, 구성기·공유 주소, 스튜디오 인계, 오프라인         |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 색·글꼴·모양 토큰, 공용 컴포넌트                                                 |
+| [Canvas 렌더링 노트](docs/canvas.md)           | 왜 Canvas인가, 방식별 성능 비교, DPR·OffscreenCanvas·루프 문제 해결              |
+| [배포](docs/DEPLOYMENT.md)                     | 배포 방식, 환경, 배포 전 점검, 되돌리기                                          |
+| [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 문제별 조치                                                           |
+| [보안 정책](SECURITY.md)                       | 제보 방법, 비밀값, 외부 입력·저장소                                              |
+| [로드맵](ROADMAP.md)                           | 버전별 흐름과 다음 후보                                                          |
+| [버전 기록](CHANGELOG.md)                      | 버전별 변경 내용                                                                 |
 
 ## 웹 폰트
 
-| 글꼴           | 쓰는 곳                                          | 굵기         |
-| -------------- | ------------------------------------------------ | ------------ |
-| Electrolize    | 영문·숫자 (제목·본문, 큰 제목, 입자·시계판 글자) | 400          |
-| 에스코어드림   | 한글 (제목·본문)                                 | 400·600·700  |
-| Zen Dots       | 인트로 영문·숫자 (제목·다이얼 숫자)              | 400          |
-| JetBrains Mono | 라벨·숫자                                        | 100~800 가변 |
-
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다. 에스코어드림은 수정할 수 없는 글꼴이라 받은 파일(woff, 굵기마다 약 350KB)을 그대로 쓰고(`public/fonts/s-core-dream`), 글자가 중간에 바뀌지 않게 다 받을 때까지 베젤이 도는 로딩 화면을 보여 줍니다(8초가 지나면 운영체제 고딕으로 엶). 파일은 HTML에서 바로 받기 시작하고(`preload`), 첫 화면 이미지 시퀀스는 글꼴 뒤에 받습니다.
+- 영문·숫자는 Electrolize(400), 한글은 에스코어드림(400·600·700), 인트로 영문·숫자는 Zen Dots(400), 라벨·숫자는 JetBrains Mono(100~800 가변)입니다.
+- 모두 같은 사이트에서 제공하고(바깥 CDN 없음), 저작자·라이선스·원본은 아래 출처 표에 있습니다.
+- 에스코어드림은 수정할 수 없는 글꼴이라 받은 파일(woff, 굵기마다 약 350KB)을 그대로 씁니다(`public/fonts/s-core-dream`).
+- 글자가 중간에 바뀌지 않게, 다 받을 때까지 베젤이 도는 로딩 화면을 보여 줍니다(8초가 지나면 운영체제 고딕으로 엶). 글꼴은 HTML에서 바로 받기 시작하고(`preload`), 첫 화면 이미지 시퀀스는 글꼴 뒤에 받습니다.
+- 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.
 
 ## 출처
 
@@ -167,4 +170,4 @@ scripts/          시퀀스·라인업·README 화면·공유 이미지 생성
 | lil-gui (디버그 패널)                                             | George Michael Brower              | MIT                                  | [lil-gui](https://github.com/georgealways/lil-gui)                                                                      |
 | sharp (시퀀스 이미지 변환)                                        | Lovell Fuller                      | Apache-2.0                           | [sharp](https://github.com/lovell/sharp)                                                                                |
 
-로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 받은 glTF 모델로 시계를 바꾸면 위 표에 그 모델의 저작자·라이선스·원본을 더합니다([3D 시계 모델 바꾸기](docs/3D_MODELS.md)). 한글 제목·본문은 위 표의 에스코어드림이고, 인트로 영문만 Zen Dots입니다. 버튼·라벨처럼 JetBrains Mono를 쓰는 곳의 한글은 운영체제 글꼴로 보입니다.
+로고, 시계 3D 모델과 이미지 시퀀스, 문자판·베젤·케이스백 인쇄, 아이콘, 편집기 소개와 스튜디오의 샘플 그림, 화면 사진은 이 프로젝트에서 직접 만들었습니다. 받은 glTF 모델로 시계를 바꾸면 위 표에 그 모델의 저작자·라이선스·원본을 더합니다([3D 시계 모델 바꾸기](docs/3D_MODELS.md)).
