@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.3.4 (2027-01-01)
+
+의존성을 올렸습니다(Dependabot #77~#79를 ryushin01 커밋으로 다시 만듦). 화면과 동작은 그대로입니다.
+
+- 의존성: jotai 3.1.1, lenis 1.3.32, three.js·`@types/three` 0.188.0, Storybook 11.1.0, `@vitejs/plugin-react` 6.4.0, Steiger 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0, globals 17.15.1, lint-staged 17.7.1, Stylelint 18.3.0, typescript-eslint 8.77.0, Vite 8.4.6
+- 보안: `minimatch` 11.0.31, `glob` 14.0.9로 덮어쓰기 하한을 올림
+- 보안: 새로 알려진 경고에 맞춰 `glob` 15.0.14 이상, `ws` 8.23.4 이상으로 덮어씀
+
 ## 1.3.3 (2026-12-23)
 
 의존성을 올렸습니다. 화면과 동작은 그대로입니다.
