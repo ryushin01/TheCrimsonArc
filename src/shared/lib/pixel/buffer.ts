@@ -36,16 +36,6 @@ export function createBuffer(
   return { width, height, data }
 }
 
-// 버퍼를 통째로 복사합니다. 되돌리기 기록처럼 원본과 따로 바뀌어야 할 때 씁니다.
-export function cloneBuffer(buffer: PixelBuffer): PixelBuffer {
-  return {
-    width: buffer.width,
-    height: buffer.height,
-    // TypedArray를 넣어 새로 만들면 내용이 복사됩니다(같은 메모리를 가리키지 않음).
-    data: new Uint8ClampedArray(buffer.data),
-  }
-}
-
 // (x, y)가 그림 안인지
 export function inBounds(buffer: PixelBuffer, x: number, y: number): boolean {
   return x >= 0 && y >= 0 && x < buffer.width && y < buffer.height
@@ -81,12 +71,6 @@ export function isEmptyBuffer(data: Uint8ClampedArray): boolean {
     if (data[i] !== 0) return false
   }
   return true
-}
-
-// 두 색이 같은지. 둘 다 완전히 투명하면 RGB가 달라도 같은 색으로 봅니다(투명한 곳의 색은 보이지 않으니까요).
-export function sameColor(a: Rgba, b: Rgba): boolean {
-  if (a[3] === 0 && b[3] === 0) return true
-  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3]
 }
 
 /** '#rgb' 또는 '#rrggbb'를 불투명한 RGBA로 바꿉니다. 읽을 수 없는 값이면 오류를 냅니다. */

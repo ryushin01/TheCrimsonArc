@@ -4,14 +4,12 @@ export {
   type PixelBuffer,
   type Rgba,
   TRANSPARENT,
-  cloneBuffer,
   createBuffer,
   getPixel,
   hexToRgba,
   inBounds,
   isEmptyBuffer,
   rgbaToHex,
-  sameColor,
   setPixel,
 } from './buffer'
 // 합성: 레이어 겹치기, 어니언 스킨 물들이기, 배경 깔기

@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.3.5 (2027-01-01)
+
+CI에 비밀값 검사를 넣고 개발 도구를 올렸습니다. 화면과 기능은 그대로입니다.
+
+- CI: 비밀값 검사(gitleaks 8.30.1, 체크섬 고정)를 CI와 커밋 훅에 넣음. CI는 커밋 기록 전체를, 훅은 커밋할 변경만 봄
+- 의존성(Dependabot #81을 ryushin01 커밋으로 다시 만듦): Storybook 11.1.2, Steiger 0.11.1, `@feature-sliced/steiger-plugin` 0.10.0, typescript-eslint 8.79.0
+- 정리: 쓰지 않는 코드를 지움(`CRIMSON_ARC_MINUTES`, `cloneBuffer`, `sameColor`)
+
 ## 1.3.4 (2027-01-01)
 
 의존성을 올렸습니다(Dependabot #77~#79를 ryushin01 커밋으로 다시 만듦). 화면과 동작은 그대로입니다.
