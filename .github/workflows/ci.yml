@@ -17,6 +17,24 @@ permissions:
 #   check:static(서식·ESLint·Stylelint·Steiger·타입·커버리지) · check:build(빌드·용량) → test:e2e(샤드 3개) · test:visual · lhci
 # 빌드 결과(dist)는 한 번만 만들어 E2E·화면 비교·Lighthouse가 아티팩트로 받아 씁니다.
 jobs:
+  # 커밋 기록 전체에 비밀값이 섞였는지 봅니다(무료 바이너리, 버전과 체크섬 고정). 문서만 바뀌어도 늘 돕니다.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 비밀값 검사(gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+
   changes:
     name: 바뀐 파일 분류
     runs-on: ubuntu-latest
@@ -213,7 +231,7 @@ jobs:
   # main 보호 규칙의 필수 검사로 거는 잡입니다. 문서만 바뀐 PR은 빌드 뒤 잡을 건너뛰므로 건너뜀도 통과로 봅니다.
   check:
     name: check
-    needs: [changes, static, build, e2e, visual, lighthouse]
+    needs: [changes, secrets, static, build, e2e, visual, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     steps:
